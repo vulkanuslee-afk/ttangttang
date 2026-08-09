@@ -3,12 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="땅땅">
 <meta name="theme-color" content="#E8E9E3">
-<meta name="description" content="국회에서 조용히 통과된 법을 찾습니다. 처리 속도로 입법을 감시하는 앱.">
-<meta property="og:title" content="땅땅 - 조용히 통과된 법을 찾습니다">
-<meta property="og:description" content="국회 법안을 처리 속도로 감시합니다.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>땅땅</title>
 <!-- 배포 시 아래 한 줄에 워커 주소를 넣으면 자동으로 불러옵니다 -->
@@ -87,7 +83,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .s-edit{flex:0 0 auto;font-family:inherit;font-size:12px;padding:5px 11px;border-radius:14px;border:1px dashed var(--rule);background:none;color:var(--ink-faint);cursor:pointer;white-space:nowrap}
 .s-filter{flex:0 0 auto;font-family:inherit;font-size:12px;font-weight:600;padding:5px 12px;border-radius:14px;border:1px solid var(--seal);background:transparent;color:var(--seal);cursor:pointer;white-space:nowrap}
 .s-filter.on{background:var(--seal);color:#fff}
-.count-line{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);padding:14px 0 10px;display:flex;gap:9px;flex-wrap:wrap;letter-spacing:.04em}
+.count-line{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);padding:14px 0 10px;display:flex;gap:9px;flex-wrap:wrap;letter-spacing:.04em;align-items:center}
+.sort-toggle{margin-left:auto;font-family:inherit;font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:13px;border:1px solid var(--amber);background:transparent;color:var(--amber);cursor:pointer;white-space:nowrap}
+.sort-toggle.on{background:var(--amber);color:#fff}
 .list{display:flex;flex-direction:column;gap:11px}
 
 /* 카드 */
@@ -210,7 +208,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .histo-x{display:flex;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--ink-faint)}
 .histo-x span{flex:1;text-align:center}
 .fchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
-.rank{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:13px 15px;margin-top:9px;animation:rise .42s var(--spring-soft) both;cursor:pointer;text-align:left;width:100%;font-family:inherit;display:block}
+.rank{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:13px 15px;margin-top:9px;cursor:pointer;text-align:left;width:100%;font-family:inherit;display:block}
+.rank-wrap{animation:rise .42s var(--spring-soft) both}
+.rank-wrap .rank{margin-top:9px}
+.rank-full{font-family:'Gowun Batang',serif;font-size:14px;font-weight:700;line-height:1.4;margin:6px 0 2px}
+.rank[aria-expanded="true"]{border-color:var(--amber);border-bottom-left-radius:0;border-bottom-right-radius:0}
+.rank-wrap .wrapgrid>.inner>.detail{background:var(--card);border:1px solid var(--amber);border-top:none;border-radius:0 0 4px 4px}
 .rank.hot{border-color:rgba(143,99,0,.5)}
 .rank-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .rank-h .d{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600;color:var(--amber);flex:0 0 auto}
@@ -472,6 +475,7 @@ const CSRC={llm:{t:'확정',tip:'제안이유 원문을 읽고 분류했습니�
 
 let page='bills',activeStage=0,activeCats=new Set(['배달·플랫폼노동']);
 let catFilterOn=false;  // true면 필터 켜짐
+let sortMode='recent';  // recent(최신순) | fast(빠른순)
 let soloCategory=null;  // 특정 분야 하나만 볼 때 그 분야명
 let query='',fCmt='',fParty='',speedFilter='all',saved=new Set(),expanded=new Set();
 
@@ -580,7 +584,7 @@ const D=x=>new Date(x+'T00:00:00');
 function days(b){return b.proc?Math.round((D(b.proc)-D(b.propose))/864e5):null}
 function cmtDays(b){return (b.proc&&b.refer)?Math.round((D(b.proc)-D(b.refer))/864e5):null}
 function speedStats(){
-  const arr=BILLS.filter(b=>b.stage>=2).map(days).filter(x=>x!=null).sort((a,b)=>a-b);
+  const arr=BILLS.filter(b=>b.stage>=2&&isPassed(b)).map(days).filter(x=>x!=null).sort((a,b)=>a-b);
   if(!arr.length)return{n:0};
   const q=p=>arr[Math.max(0,Math.min(arr.length-1,Math.floor(arr.length*p)))];
   return{n:arr.length,min:arr[0],max:arr[arr.length-1],med:q(.5),p10:q(.1),arr};
@@ -689,7 +693,7 @@ function bindCards(){
 /* 법안 탭 */
 function renderStages(){
   $('#stages').innerHTML=STAGES.map(st=>{
-    const n=BILLS.filter(b=>b.stage===st.s).length;
+    const n=BILLS.filter(b=>b.stage===st.s && isPassed(b)).length;
     return `<button class="stage tap" role="tab" data-s="${st.s}" aria-selected="${st.s===activeStage}">
       <span class="dot"></span><span class="nm">${st.nm}</span><span class="ct">${n}</span></button>`}).join('');
   $$('.stage').forEach(b=>b.onclick=()=>{if(activeStage===+b.dataset.s)return;activeStage=+b.dataset.s;renderStages();renderList()});
@@ -716,30 +720,59 @@ function renderStrip(){
   });
   $('#goSet').onclick=()=>go('set');
 }
+function isPassed(b){
+  if(b.stage<2) return true;   // 발의·심사 단계는 결과 무관하게 표시
+  const r=String(b.result||'');
+  // 실제로 본회의를 통과한 것만: 가결(원안/수정), 대안반영(대안이 통과됨)은 애매하니 제외
+  if(/폐기|부결|철회|반려|보류/.test(r)) return false;
+  if(/가결/.test(r)) return true;
+  // 결과 문구가 없거나 애매하면 공포일(effect) 있으면 통과로 인정
+  if(b.effect) return true;
+  return /가결|공포|의결/.test(r);
+}
 function filtered(){
-  return BILLS.filter(b=>b.stage===activeStage
+  const rows=BILLS.filter(b=>b.stage===activeStage
     &&(!query||b.name.includes(query)||(b.gist||'').includes(query))
     &&(!fCmt||b.cmt===fCmt)&&(!fParty||b.party===fParty)
-    &&(!catFilterOn|| (soloCategory? cats(b).includes(soloCategory) : isMatched(b))))
-  .sort((x,y)=>{const mx=isMatched(x)?0:1,my=isMatched(y)?0:1;
+    &&(!catFilterOn|| (soloCategory? cats(b).includes(soloCategory) : isMatched(b)))
+    &&isPassed(b));   // 통과 탭에서 폐기·부결·철회 제외
+  if(sortMode==='fast'){
+    // 빠른 순: 처리 소요일(days)이 작은 것부터. days 없는 건(발의·심사) 뒤로.
+    return rows.sort((x,y)=>{
+      const dx=days(x), dy=days(y);
+      if(dx==null&&dy==null) return (y.proc||y.propose).localeCompare(x.proc||x.propose);
+      if(dx==null) return 1;
+      if(dy==null) return -1;
+      return dx-dy;   // 적게 걸린 것(빠른 것)이 위로
+    });
+  }
+  // 최신순 (관심분야 위로)
+  return rows.sort((x,y)=>{const mx=isMatched(x)?0:1,my=isMatched(y)?0:1;
     return mx!==my?mx-my:(y.proc||y.propose).localeCompare(x.proc||x.propose)});
 }
 function renderList(){
   const rows=filtered(),mn=rows.filter(isMatched).length,fn=rows.filter(b=>flagsOf(b).some(f=>f.k==='fast')).length;
+  // 통과·공포 단계에서만 정렬 토글 노출 (처리 소요일이 있는 단계)
+  const sortBtn=(activeStage>=2)
+    ? `<button class="sort-toggle tap ${sortMode==='fast'?'on':''}" id="sortToggle">${sortMode==='fast'?'⚡ 빠른 통과순':'🕘 최신순'}</button>`
+    : '';
   $('#count').innerHTML=`<span>${STAGES[activeStage].nm} ${rows.length}건</span>`
     +(catFilterOn?`<span style="color:var(--seal)">${soloCategory||'관심분야'}만 표시 중</span>`:(mn?`<span style="color:var(--seal)">관심분야 ${mn}건 위로</span>`:''))
-    +(fn?`<span style="color:var(--amber)">초고속 ${fn}건</span>`:'');
+    +(fn?`<span style="color:var(--amber)">초고속 ${fn}건</span>`:'')
+    +sortBtn;
   $('#list').innerHTML=rows.length?rows.map(cardHTML).join('')
     :`<div class="empty-state"><div class="ico">🔎</div><p class="big">걸리는 법안이 없습니다.</p>
       <p>검색어를 지우거나 필터를 되돌려 보세요.</p><button class="reset tap" id="rst">필터 되돌리기</button></div>`;
   const r=$('#rst');if(r)r.onclick=resetFilters;
+  const st=$('#sortToggle');
+  if(st)st.onclick=()=>{sortMode=sortMode==='fast'?'recent':'fast';toast(sortMode==='fast'?'빠르게 통과된 순':'최신순');renderList();};
   bindCards();
 }
 
 /* 속도 탭 */
 function renderSpeed(){
   ST=speedStats();
-  const passed=BILLS.filter(b=>b.stage>=2&&days(b)!=null);
+  const passed=BILLS.filter(b=>b.stage>=2&&isPassed(b)&&days(b)!=null);
   if(!passed.length){$('#speedBody').innerHTML=`<div class="empty-state"><div class="ico">⚡</div><p class="big">통과된 법안이 없습니다.</p></div>`;return}
 
   // 히스토그램 버킷
@@ -771,31 +804,48 @@ function renderSpeed(){
     </div>
     ${rows.map((b,i)=>{
       const d=days(b),hot=d<=ST.p10,fl=flagsOf(b);
-      return `<button class="rank tap ${hot?'hot':''}" data-go="${b.no}" style="animation-delay:${Math.min(i*45,360)}ms">
+      const open=expanded.has('spd-'+b.no);
+      return `<div class="rank-wrap" style="animation-delay:${Math.min(i*45,360)}ms">
+        <button class="rank tap ${hot?'hot':''}" data-spd="${b.no}" aria-expanded="${open}">
         <div class="rank-h"><span class="rank-nm">${b.name.replace(' 일부개정법률안','')}</span>
           <span class="d" style="${hot?'':'color:var(--ink-soft)'}">${d}<small>일</small></span></div>
         <div class="rank-m"><span class="party" style="background:${partyColor(b.party)}">${b.party}</span>
           <span>${b.proc} ${b.result}</span>${b.openTime?`<span>개의 ${b.openTime}</span>`:''}</div>
         ${fl.length?`<div class="flags" style="margin:8px 0 0">${fl.map(f=>`<span class="flag ${f.k}">${f.t}</span>`).join('')}</div>`:''}
         <div class="rank-bar"><i data-w="${Math.min(d/ST.max*100,100)}" style="${hot?'':'background:var(--navy);opacity:.45'}"></i></div>
-      </button>`}).join('')}`;
+        </button>
+        <div class="wrapgrid ${open?'open':''}" data-spdw="${b.no}"><div class="inner"><div class="detail" style="padding:2px 15px 14px">
+          <p class="rank-full">${b.name}</p>
+          ${b.gist?`<p class="gist" style="margin:8px 0 10px">${b.gist}</p>`:'<p class="gist pending" style="margin:8px 0 10px">쉬운 설명 준비 중</p>'}
+          ${b.case?`<p class="dh">이런 경우</p><div class="case ${b.caseType||'situation'}" style="margin-bottom:12px">${caseHTML(b)}</div>`:''}
+          ${b.who?`<p class="dh">영향받는 사람</p><p class="who" style="margin-bottom:12px"><b>${b.who}</b></p>`:''}
+          <p class="dh">처리 이력</p><dl class="track2">
+            <dt>발의</dt><dd>${b.propose}</dd>
+            <dt>본회의</dt><dd>${b.proc}${b.openTime?` · 개의 ${b.openTime}`:''}</dd>
+            <dt>소요</dt><dd><b style="color:var(--amber)">${d}일</b></dd>
+            ${b.effect?`<dt>시행</dt><dd>${b.effect}</dd>`:''}</dl>
+          ${b.link?`<a class="origin-link" href="${b.link}" target="_blank" rel="noopener">📄 국회 의안 원문 보기</a>`:''}
+        </div></div></div>
+      </div>`}).join('')}`;
 
   requestAnimationFrame(()=>{
     $$('.histo .b').forEach(b=>b.style.height=Math.max(+b.dataset.h,4)+'%');
     $$('.rank-bar i').forEach(i=>i.style.width=i.dataset.w+'%');
   });
   $$('.fchips .s-chip').forEach(c=>c.onclick=()=>{speedFilter=c.dataset.f;renderSpeed()});
-  $$('.rank').forEach(r=>r.onclick=()=>{
-    const b=BILLS.find(x=>x.no===r.dataset.go);
-    activeStage=b.stage;renderStages();renderList();go('bills');
-    toast(`${b.name.slice(0,12)}… 로 이동`);
+  $$('.rank[data-spd]').forEach(r=>r.onclick=()=>{
+    const no=r.dataset.spd, key='spd-'+no, open=!expanded.has(key);
+    open?expanded.add(key):expanded.delete(key);
+    r.setAttribute('aria-expanded',String(open));
+    const w=document.querySelector(`[data-spdw="${no}"]`);
+    if(w)w.classList.toggle('open',open);
   });
 }
 
 /* 저장함 */
 function renderSavedBadge(){const b=$('#savedBadge');b.textContent=saved.size;b.classList.toggle('on',saved.size>0)}
 function renderFastBadge(){
-  const n=BILLS.filter(b=>flagsOf(b).some(f=>f.k==='fast')).length;
+  const n=BILLS.filter(b=>isPassed(b)&&flagsOf(b).some(f=>f.k==='fast')).length;
   const b=$('#fastBadge');b.textContent=n;b.classList.toggle('on',n>0);
 }
 function renderSaved(){
@@ -819,9 +869,9 @@ function renderSaved(){
 function renderParties(){
   const el=$('#parties');
   const names=[...new Set(BILLS.map(b=>b.party))].sort((a,b)=>
-    BILLS.filter(x=>x.party===b&&x.stage>=2).length-BILLS.filter(x=>x.party===a&&x.stage>=2).length);
+    BILLS.filter(x=>x.party===b&&x.stage>=2&&isPassed(x)).length-BILLS.filter(x=>x.party===a&&x.stage>=2&&isPassed(x)).length);
   el.innerHTML=names.map((p,i)=>{
-    const mine=BILLS.filter(b=>b.party===p),passed=mine.filter(b=>b.stage>=2);
+    const mine=BILLS.filter(b=>b.party===p),passed=mine.filter(b=>b.stage>=2&&isPassed(b));
     const rate=mine.length?Math.round(passed.length/mine.length*100):0;
     const ds=passed.map(days).filter(x=>x!=null).sort((a,b)=>a-b);
     const med=ds.length?ds[Math.floor(ds.length/2)]:null;
