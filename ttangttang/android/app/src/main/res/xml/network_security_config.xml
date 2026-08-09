@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <!-- 평문 통신은 허용하지 않는다. 워커는 https 만 쓴다. -->
-    <base-config cleartextTrafficPermitted="false" />
-</network-security-config>
