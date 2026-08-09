@@ -1,0 +1,10 @@
+{
+  "name": "ttangttang-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "backfill": "node backfill.mjs",
+    "plan": "node backfill.mjs --dry",
+    "probe": "node fetch-bills.mjs probe"
+  }
+}

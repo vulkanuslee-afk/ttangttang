@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>땅땅</title>
+<!-- 배포 시 아래 한 줄에 워커 주소를 넣으면 자동으로 불러옵니다 -->
+<script>window.__TTANG_API="";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8E9E3; --card:#F5F5F1;
+  --ink:#16202B; --ink-soft:#5D6774; --ink-faint:#8B939D;
+  --rule:#CCCEC6;
+  --navy:#1B4D7A; --seal:#B3261E; --amber:#8F6300; --green:#2C6B4E; --night:#4A3D7A;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --spring-soft:cubic-bezier(.22,1.25,.36,1);
+  --nav-h:60px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  line-height:1.58;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);
+  -webkit-tap-highlight-color:transparent;
+}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(22,32,43,.028) 27px 28px)}
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px}
+.tap{transition:transform .38s var(--spring),background .18s,border-color .18s,color .18s;will-change:transform}
+.tap:active{transform:scale(.93);transition-duration:.07s}
+@keyframes pop{0%{transform:scale(.93)}42%{transform:scale(1.055)}100%{transform:scale(1)}}
+.pop{animation:pop .42s var(--spring)}
+@keyframes rise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.hidden{display:none}
+:focus-visible{outline:2px solid var(--navy);outline-offset:3px;border-radius:2px}
+
+/* 상단 */
+.appbar{position:sticky;top:0;z-index:40;background:var(--paper);padding:13px 0 0;border-bottom:1px solid var(--rule)}
+.appbar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.gavel{width:34px;height:34px;flex:0 0 auto}
+
+.bname{font-family:'Gowun Batang',serif;font-size:29px;font-weight:700;letter-spacing:.04em}
+.sub{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.11em;color:var(--ink-faint)}
+
+.stages{display:flex;align-items:flex-start;position:relative;padding-bottom:10px}
+.stages::before{content:'';position:absolute;top:5px;left:6%;right:6%;height:1px;background:var(--rule)}
+.stage{flex:1;background:none;border:none;padding:0;cursor:pointer;text-align:center;font-family:inherit;color:var(--ink-faint)}
+.stage .dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--rule);background:var(--paper);margin:0 auto 7px;transition:transform .45s var(--spring),background .25s,border-color .25s}
+.stage .nm{display:block;font-size:12.5px;font-weight:500}
+.stage .ct{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;margin-top:1px;opacity:.75}
+.stage[aria-selected="true"]{color:var(--ink)}
+.stage[aria-selected="true"] .nm{font-weight:700}
+.stage[aria-selected="true"] .dot{transform:scale(1.45)}
+.stage[data-s="0"][aria-selected="true"] .dot{background:var(--navy);border-color:var(--navy)}
+.stage[data-s="1"][aria-selected="true"] .dot{background:var(--amber);border-color:var(--amber)}
+.stage[data-s="2"][aria-selected="true"] .dot{background:var(--green);border-color:var(--green)}
+.stage[data-s="3"][aria-selected="true"] .dot{background:var(--seal);border-color:var(--seal)}
+
+.searchrow{display:flex;gap:7px;padding-bottom:12px}
+.searchrow input{flex:1;min-width:0;font-family:inherit;font-size:13.5px;padding:9px 12px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:20px;transition:border-color .2s,box-shadow .2s}
+.searchrow input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(27,77,122,.12)}
+.searchrow input::placeholder{color:var(--ink-faint)}
+.iconbtn{position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--rule);background:var(--card);color:var(--ink-soft);display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn .badge{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--seal);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;display:grid;place-items:center;transform:scale(0);transition:transform .4s var(--spring)}
+.iconbtn .badge.on{transform:scale(1)}
+
+.strip{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.s-chip{flex:0 0 auto;font-family:inherit;font-size:12px;padding:5px 11px;border-radius:14px;border:1px solid var(--rule);background:transparent;color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+.s-chip.on{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}
+.s-chip.all{border-color:var(--ink-soft);color:var(--ink-soft);font-weight:600}
+.s-chip.all.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.s-edit{flex:0 0 auto;font-family:inherit;font-size:12px;padding:5px 11px;border-radius:14px;border:1px dashed var(--rule);background:none;color:var(--ink-faint);cursor:pointer;white-space:nowrap}
+.s-filter{flex:0 0 auto;font-family:inherit;font-size:12px;font-weight:600;padding:5px 12px;border-radius:14px;border:1px solid var(--seal);background:transparent;color:var(--seal);cursor:pointer;white-space:nowrap}
+.s-filter.on{background:var(--seal);color:#fff}
+.count-line{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);padding:14px 0 10px;display:flex;gap:9px;flex-wrap:wrap;letter-spacing:.04em}
+.list{display:flex;flex-direction:column;gap:11px}
+
+/* 카드 */
+.bill{position:relative;display:grid;grid-template-columns:22px 1fr;gap:13px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:15px 17px 13px 11px;animation:rise .46s var(--spring-soft) both}
+.bill.matched{border-color:rgba(179,38,30,.35)}
+.bill.flagged{border-color:rgba(143,99,0,.5);box-shadow:inset 3px 0 0 rgba(143,99,0,.35)}
+.rail{display:flex;flex-direction:column;gap:5px;padding-top:4px}
+.rail i{display:block;height:9px;border:1px solid var(--rule);border-radius:1px}
+.rail i.on[data-s="0"]{background:var(--navy);border-color:var(--navy)}
+.rail i.on[data-s="1"]{background:var(--amber);border-color:var(--amber)}
+.rail i.on[data-s="2"]{background:var(--green);border-color:var(--green)}
+.rail i.on[data-s="3"]{background:var(--seal);border-color:var(--seal)}
+.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.bno{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);letter-spacing:.06em}
+.savebtn{flex:0 0 auto;background:none;border:none;cursor:pointer;padding:2px 3px;color:var(--ink-faint);line-height:0}
+.savebtn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;transition:fill .25s}
+.savebtn[aria-pressed="true"]{color:var(--seal)}
+.savebtn[aria-pressed="true"] svg{fill:var(--seal)}
+@keyframes bkm{0%{transform:scale(1)}35%{transform:scale(1.42) rotate(-7deg)}100%{transform:scale(1)}}
+.savebtn.fire svg{animation:bkm .5s var(--spring)}
+.bill h3{font-family:'Gowun Batang',serif;font-size:17.5px;font-weight:700;line-height:1.35;margin:2px 0 9px;padding-right:56px}
+
+/* 감시 뱃지 */
+.flags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.flag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:13px;
+  border:1px solid currentColor;letter-spacing:.01em;
+}
+.flag.fast{color:var(--amber);background:rgba(143,99,0,.09)}
+.flag.night{color:var(--night);background:rgba(74,61,122,.09)}
+.flag.endsess{color:var(--seal);background:rgba(179,38,30,.08)}
+.flag.nodebate{color:var(--ink-soft);background:rgba(93,103,116,.08)}
+
+.gist{font-size:14.5px;line-height:1.62;padding:10px 12px;margin-bottom:10px;background:rgba(27,77,122,.055);border-left:2px solid var(--navy);border-radius:0 3px 3px 0}
+.gist.pending{background:rgba(22,32,43,.04);border-left-color:var(--rule);color:var(--ink-faint);font-size:13px}
+.skel{display:block;height:9px;border-radius:2px;background:linear-gradient(90deg,rgba(22,32,43,.07),rgba(22,32,43,.14),rgba(22,32,43,.07));background-size:200% 100%;animation:shim 1.5s linear infinite;margin-bottom:6px}
+.skel.s2{width:70%}
+@keyframes shim{to{background-position:-200% 0}}
+.catline{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;align-items:center}
+.catpill{font-family:inherit;font-size:11px;padding:3px 9px;border:1px solid var(--rule);border-radius:12px;color:var(--ink-soft);background:transparent;cursor:pointer}
+.catpill.on{font-weight:600}
+.csrc{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.06em;padding:2px 6px;border-radius:10px;border:1px dashed var(--rule);color:var(--ink-faint);cursor:help}
+.csrc.llm{border-style:solid;border-color:rgba(44,107,78,.4);color:var(--green)}
+.csrc.cmt{border-color:rgba(143,99,0,.45);color:var(--amber)}
+.meta{font-size:12.5px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:0 8px;align-items:center}
+.party{font-size:11px;font-weight:600;padding:2px 8px;border-radius:3px;color:#fff}
+.sep{color:var(--ink-faint)}
+.dateline{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-faint);margin-top:6px}
+
+/* 속도 게이지 */
+.gauge{margin-top:11px;padding-top:11px;border-top:1px dashed var(--rule)}
+.gauge-h{display:flex;justify-content:space-between;align-items:baseline;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);margin-bottom:6px}
+.gauge-h b{font-size:14px;font-weight:600;color:var(--ink)}
+.gauge-h b.fast{color:var(--amber)}
+.track{position:relative;height:7px;border-radius:4px;background:rgba(22,32,43,.08);overflow:visible}
+.track .fill{height:100%;border-radius:4px;background:var(--amber);width:0;transition:width .85s var(--spring-soft)}
+.track .med{position:absolute;top:-4px;width:1.5px;height:15px;background:var(--ink-soft);opacity:.55}
+.track .med::after{content:'보통';position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink-faint);white-space:nowrap}
+.gauge-foot{margin-top:20px;font-size:11.5px;color:var(--ink-faint)}
+
+.votes{display:flex;gap:14px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--rule);font-family:'IBM Plex Mono',monospace;font-size:12px}
+.v-y{color:var(--green)}.v-n{color:var(--seal)}.v-a{color:var(--amber)}
+.more{margin-top:10px;border-top:1px solid var(--rule);padding-top:3px}
+.disc{width:100%;display:flex;align-items:center;gap:6px;background:none;border:none;font-family:inherit;font-size:12.5px;font-weight:500;color:var(--navy);padding:7px 0;cursor:pointer;text-align:left}
+.arw{display:inline-block;width:0;height:0;border-left:5px solid currentColor;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transition:transform .42s var(--spring)}
+[aria-expanded="true"] .arw{transform:rotate(90deg)}
+.wrapgrid{display:grid;grid-template-rows:0fr;transition:grid-template-rows .46s var(--spring-soft)}
+.wrapgrid.open{grid-template-rows:1fr}
+.wrapgrid>.inner{overflow:hidden}
+.detail{padding:8px 0 6px}
+.dh{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;color:var(--ink-faint);margin:0 0 7px}
+.detail ul{list-style:none;margin-bottom:15px}
+.detail li{font-size:13.5px;line-height:1.6;padding-left:15px;position:relative;margin-bottom:5px}
+.detail li::before{content:'—';position:absolute;left:0;color:var(--ink-faint)}
+.origin-link{display:block;margin:14px 0 8px;padding:11px 13px;background:rgba(27,77,122,.07);border:1px solid rgba(27,77,122,.25);border-radius:6px;font-size:13.5px;font-weight:500;color:var(--navy);text-decoration:none;transition:background .18s}
+.origin-link:active{background:rgba(27,77,122,.14)}
+.origin-note{font-size:11.5px;color:var(--ink-faint);line-height:1.6;margin-top:4px}
+.case{font-size:13.5px;line-height:1.7;padding:12px 13px;margin-bottom:15px;border-radius:0 3px 3px 0}
+.case.numeric{background:rgba(143,99,0,.07);border-left:2px solid var(--amber)}
+.case.situation{background:rgba(93,103,116,.07);border-left:2px solid var(--ink-faint)}
+.case mark{background:rgba(143,99,0,.18);color:var(--ink);padding:0 3px;border-radius:2px;font-weight:600}
+.casetag{display:inline-flex;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--ink-faint);margin-left:7px}
+.who{font-size:12.5px;color:var(--ink-soft)}
+.who b{color:var(--ink);font-weight:600}
+.track2{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px;color:var(--ink-soft);margin-bottom:14px}
+.track2 dt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint)}
+.track2 dd b{color:var(--ink);font-weight:600}
+.seal{position:absolute;top:38px;right:13px;width:50px;height:50px;border:2px solid var(--seal);border-radius:50%;display:grid;place-items:center;opacity:.7;pointer-events:none;animation:stamp .55s var(--spring) both .16s}
+.seal::after{content:'';position:absolute;inset:3px;border:1px solid var(--seal);border-radius:50%}
+.seal span{font-family:'Gowun Batang',serif;font-weight:700;font-size:14.5px;color:var(--seal)}
+@keyframes stamp{0%{opacity:0;transform:rotate(-13deg) scale(2.1)}70%{opacity:.85}100%{opacity:.7;transform:rotate(-13deg) scale(1)}}
+@keyframes stampP{0%{opacity:0;transform:rotate(9deg) scale(2.1)}70%{opacity:.85}100%{opacity:.7;transform:rotate(9deg) scale(1)}}
+.seal.promul{animation-name:stampP}
+.hits{margin-top:9px;display:flex;gap:5px;flex-wrap:wrap}
+.hit-tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:2px 7px;background:rgba(179,38,30,.09);color:var(--seal);border-radius:3px}
+.empty-state{padding:52px 22px;text-align:center;border:1px dashed var(--rule);border-radius:4px;animation:rise .4s var(--spring-soft) both;margin-top:6px}
+.empty-state .ico{font-size:30px;opacity:.4;margin-bottom:12px}
+.empty-state .big{font-family:'Gowun Batang',serif;font-size:18px;margin-bottom:7px}
+.empty-state p{font-size:13.5px;color:var(--ink-soft)}
+.empty-state .reset{margin-top:16px;font-family:inherit;font-size:13px;padding:9px 20px;border:1px solid var(--ink);background:var(--ink);color:var(--card);border-radius:20px;cursor:pointer}
+
+.page-h{padding:22px 0 4px}
+.page-h h2{font-family:'Gowun Batang',serif;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.page-h p{font-size:13.5px;color:var(--ink-soft);margin-top:7px;line-height:1.68}
+.grp{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;color:var(--ink-faint);margin:22px 0 9px;display:flex;align-items:center;gap:8px}
+.grp::after{content:'';flex:1;height:1px;background:var(--rule)}
+
+/* 속도 탭 */
+.statcard{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:17px;margin-top:14px;animation:rise .45s var(--spring-soft) both}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.statrow div{border-left:1px solid var(--rule);padding-left:11px}
+.statrow .n{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;line-height:1}
+.statrow .n small{font-size:12px;font-weight:400;color:var(--ink-soft)}
+.statrow .l{font-size:11px;color:var(--ink-soft);margin-top:5px}
+.histo{display:flex;align-items:flex-end;gap:4px;height:74px;margin-bottom:7px}
+.histo .b{flex:1;background:rgba(27,77,122,.22);border-radius:2px 2px 0 0;height:0;transition:height .8s var(--spring-soft);position:relative}
+.histo .b.hot{background:var(--amber)}
+.histo .b span{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--ink-faint)}
+.histo-x{display:flex;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--ink-faint)}
+.histo-x span{flex:1;text-align:center}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.rank{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:13px 15px;margin-top:9px;animation:rise .42s var(--spring-soft) both;cursor:pointer;text-align:left;width:100%;font-family:inherit;display:block}
+.rank.hot{border-color:rgba(143,99,0,.5)}
+.rank-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.rank-h .d{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600;color:var(--amber);flex:0 0 auto}
+.rank-h .d small{font-size:11px;font-weight:400;color:var(--ink-faint)}
+.rank-nm{font-family:'Gowun Batang',serif;font-size:15px;font-weight:700;line-height:1.35}
+.rank-m{font-size:11.5px;color:var(--ink-soft);margin-top:5px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.rank-bar{height:5px;border-radius:3px;background:rgba(22,32,43,.08);margin-top:9px;overflow:hidden}
+.rank-bar i{display:block;height:100%;background:var(--amber);width:0;transition:width .8s var(--spring-soft)}
+
+/* 정당 */
+.pcard{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:17px;margin-top:11px;animation:rise .46s var(--spring-soft) both}
+.pcard-h{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.pcard-h .badge{font-size:12px;font-weight:600;padding:3px 10px;border-radius:3px;color:#fff}
+.pcard-h .nm{font-family:'Gowun Batang',serif;font-size:18px;font-weight:700}
+.pstat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px}
+.pstat div{border-left:1px solid var(--rule);padding-left:11px}
+.pstat .n{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;line-height:1}
+.pstat .l{font-size:11px;color:var(--ink-soft);margin-top:5px}
+.distbar{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-bottom:10px;background:rgba(22,32,43,.07)}
+.distbar span{display:block;height:100%;width:0;transition:width .85s var(--spring-soft)}
+.distlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink-soft)}
+.distlegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.ptop{margin-top:13px;padding-top:12px;border-top:1px dashed var(--rule)}
+.ptop ol{list-style:none;counter-reset:p}
+.ptop li{font-size:13px;line-height:1.55;padding-left:22px;position:relative;margin-bottom:6px;counter-increment:p}
+.ptop li::before{content:counter(p);position:absolute;left:0;top:1px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-faint);border:1px solid var(--rule);width:15px;height:15px;line-height:13px;text-align:center;border-radius:50%}
+.ptop li em{font-style:normal;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;font-size:11px}
+
+/* 설정 */
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:12px}
+@media(min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}}
+.cat{position:relative;display:flex;align-items:center;gap:9px;font-family:inherit;text-align:left;padding:11px;border:1px solid var(--rule);background:transparent;border-radius:4px;cursor:pointer;color:var(--ink-soft)}
+.cat .ic{font-size:16px;line-height:1;filter:grayscale(.4);transition:filter .25s,transform .38s var(--spring)}
+.cat .tx{flex:1;min-width:0}
+.cat .t1{display:block;font-size:13px;font-weight:500;color:var(--ink)}
+.cat .t2{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;opacity:.8;margin-top:1px}
+.cat .ck{flex:0 0 auto;width:15px;height:15px;opacity:0;transform:scale(.4) rotate(-25deg);transition:opacity .28s,transform .42s var(--spring)}
+.cat .ck svg{width:100%;height:100%;stroke:var(--card);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cat[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:rgba(245,245,241,.82)}
+.cat[aria-pressed="true"] .t1{color:var(--card)}
+.cat[aria-pressed="true"] .ic{filter:none;transform:scale(1.12)}
+.cat[aria-pressed="true"] .ck{opacity:1;transform:none}
+.setblock{margin-top:26px;padding-top:18px;border-top:1px solid var(--rule)}
+.setblock h3{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;color:var(--ink-faint);margin-bottom:10px}
+.setblock p{font-size:13px;color:var(--ink-soft);margin-bottom:12px;line-height:1.7}
+.api-row{display:flex;gap:8px;flex-wrap:wrap}
+.api-row input{flex:1 1 200px;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:10px 12px;border:1px solid var(--rule);background:var(--card);border-radius:20px;color:var(--ink)}
+.api-row button{font-family:inherit;font-size:13px;font-weight:500;padding:10px 22px;border:1px solid var(--ink);background:var(--ink);color:var(--card);border-radius:20px;cursor:pointer}
+.status{margin-top:12px;padding:11px 13px;font-size:12.5px;line-height:1.65;border-left:2px solid var(--rule);background:rgba(22,32,43,.03);color:var(--ink-soft);display:none;animation:rise .35s var(--spring-soft) both}
+.status.on{display:block}
+.status.err{border-left-color:var(--seal);color:var(--ink)}
+.status code{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:rgba(22,32,43,.07);padding:1px 4px;border-radius:2px;word-break:break-all}
+.legend-note{font-size:12.5px;color:var(--ink-soft);line-height:1.9}
+.legend-note .flag{margin-right:5px}
+footer{margin-top:26px;padding:16px 0 4px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--ink-faint);line-height:1.75}
+footer a{color:var(--ink-soft)}
+
+/* 탭바 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:100;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;background:rgba(232,233,227,.93);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-top:1px solid var(--rule)}
+.tabbtn{flex:1;background:none;border:none;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-faint);font-family:inherit;padding-top:4px;transition:color .22s}
+.tabbtn svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .44s var(--spring)}
+.tabbtn .lb{font-size:10px;font-weight:500}
+.tabbtn[aria-selected="true"]{color:var(--ink)}
+.tabbtn[aria-selected="true"] svg{transform:translateY(-2px) scale(1.12)}
+.tabbtn[aria-selected="true"] .lb{font-weight:700}
+.tabbtn:active svg{transform:scale(.86)}
+.tabbtn .nb{position:absolute;top:4px;left:50%;margin-left:4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--seal);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:600;display:grid;place-items:center;transform:scale(0);transition:transform .42s var(--spring)}
+.tabbtn .nb.on{transform:scale(1)}
+.tabbar .ind{position:absolute;top:0;height:2px;background:var(--ink);transition:transform .46s var(--spring),width .46s var(--spring)}
+
+.ovl{position:fixed;inset:0;background:rgba(22,32,43,.4);opacity:0;pointer-events:none;transition:opacity .3s;z-index:110}
+.ovl.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:120;background:var(--paper);border-radius:18px 18px 0 0;border-top:1px solid var(--rule);box-shadow:0 -8px 34px rgba(22,32,43,.18);transform:translateY(102%);transition:transform .5s var(--spring-soft);max-height:82vh;overflow-y:auto;padding:0 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet.show{transform:none}
+.sheet .handle{width:38px;height:4px;border-radius:2px;background:var(--rule);margin:10px auto 14px}
+.sheet h4{font-family:'Gowun Batang',serif;font-size:19px;font-weight:700;margin-bottom:14px}
+.fgroup{margin-bottom:16px}
+.fgroup label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.13em;color:var(--ink-faint);margin-bottom:7px}
+.fgroup select{width:100%;font-family:inherit;font-size:13.5px;padding:11px 12px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:6px}
+.sheet-acts{display:flex;gap:8px;margin-top:6px}
+.sheet-acts button{flex:1;font-family:inherit;font-size:13.5px;font-weight:500;padding:12px;border-radius:24px;cursor:pointer}
+.sheet-acts .ghost{border:1px solid var(--rule);background:transparent;color:var(--ink-soft)}
+.sheet-acts .solid{border:1px solid var(--ink);background:var(--ink);color:var(--card)}
+
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);z-index:130;transform:translate(-50%,140%) scale(.9);opacity:0;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;font-weight:500;padding:10px 18px;border-radius:24px;box-shadow:0 6px 22px rgba(22,32,43,.3);transition:transform .5s var(--spring),opacity .28s;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{transform:translate(-50%,0) scale(1);opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+@media(max-width:400px){.wrap{padding:0 15px}.bill h3{font-size:16.5px;padding-right:50px}.tabbtn .lb{font-size:9.5px}}
+</style>
+</head>
+<body>
+
+<!-- 법안 -->
+<section id="p-bills">
+  <div class="appbar"><div class="wrap">
+    <div class="appbar-top">
+      <span class="brand">
+        <svg class="gavel" viewBox="0 0 48 48" aria-label="땅땅 로고">
+          <!-- 받침대(사운드 블록) -->
+          <rect x="8" y="40" width="32" height="5" rx="2.5" fill="var(--seal)"/>
+          <rect x="16" y="36" width="16" height="3.5" rx="1.5" fill="var(--ink)" opacity="0.8"/>
+          <!-- 망치: 자루+머리를 한 그룹으로 묶어 함께 회전 -->
+          <g transform="rotate(-38 24 22)">
+            <!-- 자루 -->
+            <rect x="21.5" y="18" width="5" height="18" rx="2.5" fill="var(--ink)"/>
+            <!-- 머리 (자루 위 중앙에 가로로) -->
+            <rect x="12" y="8" width="24" height="11" rx="3.5" fill="var(--ink)"/>
+            <!-- 양 끝 붉은 밴드 -->
+            <rect x="12" y="8" width="5" height="11" rx="2.5" fill="var(--seal)"/>
+            <rect x="31" y="8" width="5" height="11" rx="2.5" fill="var(--seal)"/>
+          </g>
+        </svg>
+        <span class="bname">땅땅</span>
+      </span>
+      <span class="sub" id="modeTag">제22대 · 샘플</span>
+    </div>
+    <div class="stages" role="tablist" id="stages"></div>
+    <div class="searchrow">
+      <input type="search" id="q" placeholder="법안명·설명 검색" aria-label="검색">
+      <button class="iconbtn tap" id="openFilter" aria-label="필터">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="badge" id="fBadge">0</span></button>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div class="strip" id="strip"></div>
+    <div class="count-line" id="count"></div>
+    <div class="list" id="list"></div>
+  </div>
+</section>
+
+<!-- 속도 -->
+<section id="p-speed" class="hidden"><div class="wrap">
+  <div class="page-h"><h2>처리 속도 <span style="font-size:13px;font-weight:400;color:var(--seal)">· 이 앱의 핵심</span></h2>
+    <p>발의부터 본회의 통과까지 며칠 걸렸는지를 줄 세웁니다. 빠른 게 곧 잘못은 아니지만, <b>유난히 빠른 법안은 확인해 볼 값어치가 있습니다.</b></p>
+    <p style="font-size:12.5px;color:var(--ink-faint);margin-top:8px;line-height:1.6">“보통 걸리는 기간”은 전체 법안을 처리 속도순으로 줄 세웠을 때 딱 가운데에 있는 법안의 기간입니다. 평균과 달리 유난히 오래 걸린 몇 건에 휘둘리지 않아, ‘대체로 이 정도’를 더 정확히 보여줍니다.</p></div>
+  <div id="speedBody"></div>
+</div></section>
+
+<!-- 저장함 -->
+<section id="p-saved" class="hidden"><div class="wrap">
+  <div class="page-h"><h2>저장함</h2><p>따로 챙겨둔 법안입니다. 단계가 바뀌면 여기서 먼저 확인하세요.</p></div>
+  <div id="savedBody"></div>
+</div></section>
+
+<!-- 정당 -->
+<section id="p-party" class="hidden"><div class="wrap">
+  <div class="page-h"><h2>정당별 분석</h2>
+    <p>어디에 힘을 싣는지는 발의 건수가 아니라 <b>실제로 통과시킨 법안의 분야 구성</b>에서 드러납니다.</p></div>
+  <div id="parties"></div>
+</div></section>
+
+<!-- 설정 -->
+<section id="p-set" class="hidden"><div class="wrap">
+  <div class="page-h"><h2>내 설정</h2><p>켜둔 분야에 걸리는 법안이 목록 맨 위로 올라옵니다.</p></div>
+  <div class="cats" id="cats"></div>
+
+  <div class="setblock">
+    <h3>뱃지 읽는 법</h3>
+    <p class="legend-note">
+      <span class="flag fast">⚡ 초고속</span> 처리 소요일이 22대 통과 법안 하위 10% 안에 듭니다.<br>
+      <span class="flag endsess">📅 회기 말</span> 회기 종료를 사흘 이내로 앞두고 처리됐습니다.<br>
+      <span class="flag night">🌙 심야 처리</span> 본회의 개의 시각이 밤 10시 이후였습니다.<br>
+      <span class="flag nodebate">🤝 이견 적음</span> 반대표가 전체의 5%에 못 미쳤습니다.
+    </p>
+    <p style="font-size:12.5px;color:var(--ink-soft);line-height:1.75;margin-top:12px">
+      뱃지는 <b>사실만 표시합니다.</b> 빠르다고 나쁜 법이 아니고, 만장일치라고 문제가 없는 것도 아닙니다.
+      판단은 원문을 보고 직접 하시라고 링크를 함께 답니다.
+    </p>
+  </div>
+
+  <div class="setblock">
+    <h3>분류 표시</h3>
+    <p class="legend-note">
+      <span class="csrc llm">분류 확정</span> 제안이유 원문을 읽고 분류했습니다.<br>
+      <span class="csrc cmt">분류 추정</span> 소관위원회로 추정했습니다.<br>
+      <span class="csrc">분류 사전</span> 모법 이름으로 매칭했습니다.
+    </p>
+    <p class="legend-note" style="margin-top:10px">
+      사례 안의 <mark style="background:rgba(143,99,0,.18);padding:0 3px;border-radius:2px;font-weight:600">노란 숫자</mark>는
+      법안 원문에 실제로 있는 값입니다. 원문에 숫자가 없으면 지어내지 않고 상황 설명으로 대체합니다.
+    </p>
+  </div>
+
+  <div class="setblock">
+    <h3>서버 연결</h3>
+    <p>땅땅 워커 주소를 넣으면 캐시된 제22대 법안을 불러옵니다. 인증키는 워커가 들고 있으므로 앱에는 들어가지 않습니다.</p>
+    <div class="api-row">
+      <input type="text" id="apikey" placeholder="https://ttangttang-api.___.workers.dev" aria-label="워커 주소">
+      <button class="tap" id="fetchBtn">불러오기</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <footer>
+    화면의 법안·수치·정당은 구조 확인용 샘플입니다. 정당은 시그니처 색상으로 표시됩니다.<br>
+    데이터 출처 · <a href="https://open.assembly.go.kr/portal/openapi/main.do" target="_blank" rel="noopener">열린국회정보</a> (국회사무처) ·
+    <a href="https://open.law.go.kr/LSO/openApi/guideList.do" target="_blank" rel="noopener">국가법령정보</a> (법제처)
+  </footer>
+</div></section>
+
+<nav class="tabbar" role="tablist">
+  <button class="tabbtn" role="tab" data-p="bills" aria-selected="true">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg><span class="lb">법안</span></button>
+  <button class="tabbtn" role="tab" data-p="speed" aria-selected="false">
+    <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span class="lb">속도</span>
+    <span class="nb" id="fastBadge">0</span></button>
+  <button class="tabbtn" role="tab" data-p="saved" aria-selected="false">
+    <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg><span class="lb">저장함</span>
+    <span class="nb" id="savedBadge">0</span></button>
+  <button class="tabbtn" role="tab" data-p="party" aria-selected="false">
+    <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lb">정당</span></button>
+  <button class="tabbtn" role="tab" data-p="set" aria-selected="false">
+    <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="lb">설정</span></button>
+  <span class="ind" id="tabInd"></span>
+</nav>
+
+<div class="ovl" id="ovl"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="필터">
+  <div class="handle"></div><h4>필터</h4>
+  <div class="fgroup"><label>소관위원회</label><select id="f-cmt"></select></div>
+  <div class="fgroup"><label>발의 정당</label><select id="f-party"></select></div>
+  <div class="sheet-acts"><button class="ghost tap" id="fReset">모두 해제</button><button class="solid tap" id="fApply">적용</button></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const CATS={
+  '집·전월세':{ic:'🏠',c:'#1B4D7A'},
+  '부동산·재건축':{ic:'🏗️',c:'#2E6DA4'},
+  '세금':{ic:'🧾',c:'#8F6300'},
+  '돈·금융':{ic:'💳',c:'#0F6B72'},
+  '일자리·노동':{ic:'🦺',c:'#2C6B4E'},
+  '배달·플랫폼노동':{ic:'🛵',c:'#B3261E'},
+  '자영업·소상공인':{ic:'🏪',c:'#C2571A'},
+  '이륜차·자동차':{ic:'🏍️',c:'#4A5A6B'},
+  '교통·대중교통':{ic:'🚌',c:'#3D6E8C'},
+  '스마트폰·개인정보':{ic:'📱',c:'#5B3E8C'},
+  '건강·의료':{ic:'🩺',c:'#A14A2A'},
+  '복지·연금':{ic:'🤝',c:'#7A5C3A'},
+  '육아·보육':{ic:'🍼',c:'#7A6A1E'},
+  '교육·학교':{ic:'🎒',c:'#5A6E1E'},
+  '자격증·창업':{ic:'📐',c:'#3D5A3A'},
+  '환경·에너지':{ic:'🌱',c:'#2E7D4F'},
+  '안전·재난':{ic:'🚨',c:'#B03030'},
+  '소비자·쇼핑':{ic:'🛒',c:'#8C5A2E'}
+};
+const PC={
+  '더불어민주당':'#0050A0','국민의힘':'#E61E2B','조국혁신당':'#0073CF',
+  '개혁신당':'#FF7210','진보당':'#D6001C','기본소득당':'#00D2C6',
+  '사회민주당':'#F58400','정의당':'#FFCC00','무소속':'#888888',
+  '새로운미래':'#00B5A5','정부·위원회':'#5D6774','미매핑':'#8B939D',
+  'ㄱ당':'#0050A0','ㄴ당':'#E61E2B','ㄷ당':'#2C6B4E'};
+const partyColor=p=>PC[p]||'#5D6774';
+// 목록에 없는(옛) 카테고리도 안전하게 처리
+const catIc=c=>(CATS[c]&&CATS[c].ic)||'🏷️';
+const catCo=c=>(CATS[c]&&CATS[c].c)||'#8B939D';
+const STAGES=[{s:0,nm:'발의'},{s:1,nm:'심사중'},{s:2,nm:'통과'},{s:3,nm:'공포'}];
+const CSRC={llm:{t:'확정',tip:'제안이유 원문을 읽고 분류했습니다'},cmt:{t:'추정',tip:'소관위원회로 추정한 분류입니다'},dict:{t:'사전',tip:'모법 이름으로 매칭한 분류입니다'}};
+
+let page='bills',activeStage=0,activeCats=new Set(['배달·플랫폼노동']);
+let catFilterOn=false;  // true면 필터 켜짐
+let soloCategory=null;  // 특정 분야 하나만 볼 때 그 분야명
+let query='',fCmt='',fParty='',speedFilter='all',saved=new Set(),expanded=new Set();
+
+const SEED=[
+{no:'2213431',name:'화물자동차 운수사업법 일부개정법률안',party:'조국혁신당',rst:'백○○',extra:8,cmt:'국토교통위원회',propose:'2026-07-30',stage:0,cats:['배달·플랫폼노동','일자리·노동'],csrc:'cmt',pending:true},
+{no:'2213418',name:'주택임대차보호법 일부개정법률안',party:'더불어민주당',rst:'김○○',extra:11,cmt:'국토교통위원회',propose:'2026-07-28',stage:0,cats:['집·전월세'],csrc:'llm',
+ gist:'전세를 갱신할 때 집주인이 올릴 수 있는 보증금 한도를 5%에서 3%로 낮추자는 안.',
+ changes:['갱신 시 보증금 인상 상한 5% → 3%','실거주를 이유로 갱신 거절하면 증빙 서류 제출 의무','허위 실거주로 밝혀지면 손해배상 청구 가능'],
+ caseType:'numeric',case:'지금은 갱신할 때 보증금을 최대 [[5]]%까지 올려달라고 할 수 있습니다. 개정되면 상한이 [[3]]%로 내려갑니다.',who:'전월세 세입자, 임대인'},
+{no:'2213402',name:'생활물류서비스산업발전법 일부개정법률안',party:'국민의힘',rst:'박○○',extra:14,cmt:'국토교통위원회',propose:'2026-07-27',stage:0,cats:['배달·플랫폼노동','일자리·노동'],csrc:'llm',
+ gist:'배달 플랫폼이 배달료를 어떤 기준으로 계산하는지 라이더에게 공개하도록 의무화.',
+ changes:['배달료 산정 기준(거리·시간·할증)을 앱에 상시 공개','단가·프로모션 변경 시 사전 통지','어기면 과태료, 반복되면 사업 정지'],
+ caseType:'numeric',case:'저녁 프로모션이 예고 없이 줄어 하루 수입이 갑자기 떨어지던 상황에, 최소 [[7일]] 전에는 알려야 하는 의무가 생깁니다.',who:'배달 라이더, 배달 플랫폼 사업자'},
+{no:'2213391',name:'공인중개사법 일부개정법률안',party:'더불어민주당',rst:'이○○',extra:10,cmt:'국토교통위원회',propose:'2026-07-27',stage:0,cats:['자격증·창업','집·전월세'],csrc:'llm',
+ gist:'중개보수 상한을 거래금액 구간별로 다시 정하고, 중개사고 배상 한도를 두 배로 올림.',
+ changes:['6억원 이상 거래 구간의 중개보수 요율 인하','공제 가입 한도 1억 → 2억','허위매물 반복 등록 시 자격 정지'],
+ caseType:'numeric',case:'[[6억원]] 이상 거래에 붙던 중개보수 요율이 내려갑니다. 배상 한도는 [[1억]]에서 [[2억]]으로 올라갑니다.',who:'집을 사고파는 사람, 개업 공인중개사'},
+{no:'2213377',name:'개인정보 보호법 일부개정법률안',party:'조국혁신당',rst:'정○○',extra:12,cmt:'정무위원회',propose:'2026-07-24',stage:0,cats:['스마트폰·개인정보'],csrc:'llm',
+ gist:'앱이 위치정보를 가져갈 때 쓰임새마다 따로 동의를 받도록 함.',
+ changes:['포괄 동의 금지','광고 목적 위치 수집은 반드시 별도 동의','동의를 거부해도 서비스 이용은 막을 수 없음'],
+ caseType:'situation',case:'배달앱이 배송용 위치와 광고용 위치를 한 화면에서 통째로 동의받던 방식이 막힙니다.',who:'스마트폰 이용자 전체, 앱 사업자'},
+{no:'2213350',name:'조세특례제한법 일부개정법률안',party:'국민의힘',rst:'최○○',extra:18,cmt:'기획재정위원회',propose:'2026-07-23',stage:0,cats:['세금','자격증·창업'],csrc:'llm',
+ gist:'1인 사업자와 프리랜서가 경비로 인정받는 범위를 넓힘.',
+ changes:['업무용 이륜차·차량 유지비 경비 인정률 상향','업무용 통신비 경비 산입 기준 완화','간편장부 대상 확대'],
+ caseType:'situation',case:'유류비·정비비·통신비를 더 넓게 경비로 넣을 수 있어, 같은 매출이어도 과세표준이 내려갑니다.',who:'프리랜서, 1인 사업자, 플랫폼 종사자'},
+
+{no:'2212884',name:'산업재해보상보험법 일부개정법률안',party:'더불어민주당',rst:'윤○○',extra:21,cmt:'환경노동위원회',propose:'2026-06-11',stage:1,cats:['일자리·노동','배달·플랫폼노동'],csrc:'llm',
+ gist:'플랫폼 종사자의 산재보험료를 플랫폼이 전액 부담하도록 바꿈.',
+ changes:['보험료 부담 50:50 → 플랫폼 100%','전속성 요건 폐지','여러 앱을 동시에 쓰는 사람도 적용'],
+ caseType:'numeric',case:'지금은 보험료를 [[50]]대 50으로 나눠 내지만 플랫폼이 [[100]]% 부담하게 됩니다. 두 앱을 동시에 켜고 일하다 사고가 나도 소속을 다툴 필요가 없어집니다.',who:'배달·대리·퀵 종사자, 플랫폼 사업자'},
+{no:'2212790',name:'도로교통법 일부개정법률안',party:'국민의힘',rst:'한○○',extra:13,cmt:'행정안전위원회',propose:'2026-06-04',stage:1,cats:['이륜차·자동차','배달·플랫폼노동'],csrc:'llm',
+ gist:'이륜차에 앞 번호판을 달게 하고 무인 카메라 단속 대상에 포함시킴.',
+ changes:['이륜차 전면 번호판 부착 의무화','신호위반·과속 무인단속 적용','기존 차량은 2년 유예'],
+ caseType:'numeric',case:'앞뒤 모두 단속되며, 기존 차량은 [[2년]] 유예를 받습니다. 부착 비용은 차주 부담입니다.',who:'이륜차 소유자 전원, 배달 라이더'},
+{no:'2212655',name:'전자상거래 등에서의 소비자보호에 관한 법률 일부개정법률안',party:'조국혁신당',rst:'서○○',extra:9,cmt:'정무위원회',propose:'2026-05-28',stage:1,cats:['스마트폰·개인정보','돈·금융'],csrc:'llm',
+ gist:'플랫폼이 입점 판매자의 소비자 분쟁에 대해 함께 책임지도록 함.',
+ changes:['판매자 신원 확인 의무 강화','환불 지연 시 플랫폼이 먼저 배상 후 구상','거짓 후기 관리 의무'],
+ caseType:'situation',case:'판매자가 잠적하면 지금은 직접 쫓아야 합니다. 개정되면 플랫폼이 먼저 물어줍니다.',who:'온라인 쇼핑 이용자, 오픈마켓 사업자'},
+{no:'2212511',name:'부동산 거래신고 등에 관한 법률 일부개정법률안',party:'더불어민주당',rst:'오○○',extra:16,cmt:'국토교통위원회',propose:'2026-05-19',stage:1,cats:['집·전월세'],csrc:'llm',
+ gist:'전세 계약도 실거래 신고 대상에 넣고, 보증금 미반환 이력을 조회할 수 있게 함.',
+ changes:['전세·월세 계약 신고 의무 확대','보증금 미반환 이력 공개 시스템','계약 전 임대인 이력 열람권'],
+ caseType:'situation',case:'계약서에 도장 찍기 전에, 그 집주인이 전에 보증금을 떼먹은 적이 있는지 확인할 수 있게 됩니다.',who:'전월세 세입자, 임대인, 중개사'},
+{no:'2212470',name:'금융소비자 보호에 관한 법률 일부개정법률안',party:'국민의힘',rst:'류○○',extra:11,cmt:'정무위원회',propose:'2026-05-14',stage:1,cats:['돈·금융'],csrc:'llm',
+ gist:'대출 중도상환수수료 상한을 법으로 정하고, 금리 인하 요구 절차를 명확히 함.',
+ changes:['중도상환수수료 상한 규정 신설','거절 시 사유 서면 통지 의무','설명 의무 위반 시 계약 해지권'],
+ caseType:'situation',case:'대출을 미리 갚을 때 은행마다 제각각이던 수수료에 법정 상한이 생깁니다.',who:'대출 이용자, 금융회사'},
+
+/* 통과 — 초고속 사례 포함 */
+{no:'2213290',name:'국가재정법 일부개정법률안',party:'정부·위원회',rst:'기획재정위원장',extra:0,cmt:'기획재정위원회',propose:'2026-07-15',refer:'2026-07-16',stage:2,proc:'2026-07-29',result:'원안가결',y:189,n:8,a:71,openTime:'23:41',sessionEnd:true,
+ cats:['세금','돈·금융'],csrc:'llm',
+ gist:'예비비 편성 한도를 늘리고 기금 간 자금 이동 요건을 완화함.',
+ changes:['예비비 편성 한도 상향','기금 간 여유재원 전용 절차 간소화','국회 사전 보고 대상 축소'],
+ caseType:'situation',case:'정부가 국회를 거치지 않고 옮길 수 있는 예산의 폭이 넓어집니다. 기권표가 71표로 유난히 많았습니다.',who:'납세자 전체'},
+{no:'2213105',name:'공공기관의 운영에 관한 법률 일부개정법률안',party:'국민의힘',rst:'서○○',extra:13,cmt:'기획재정위원회',propose:'2026-07-02',refer:'2026-07-04',stage:2,proc:'2026-07-24',result:'수정가결',y:212,n:19,a:33,openTime:'22:18',sessionEnd:false,
+ cats:['돈·금융'],csrc:'llm',
+ gist:'공공기관 임원 임기와 경영평가 주기를 조정함.',
+ changes:['기관장 임기 3년 → 4년','경영평가 주기 매년 → 2년','평가 결과 공개 항목 축소'],
+ caseType:'numeric',case:'기관장 임기가 [[3년]]에서 [[4년]]으로 늘고, 경영평가는 [[매년]]에서 [[2년]]마다로 바뀝니다.',who:'공공기관 이용자, 납세자'},
+{no:'2211930',name:'도시 및 주거환경정비법 일부개정법률안',party:'국민의힘',rst:'강○○',extra:24,cmt:'국토교통위원회',propose:'2026-04-02',refer:'2026-04-08',stage:2,proc:'2026-07-29',result:'수정가결',y:241,n:18,a:11,openTime:'23:41',sessionEnd:true,cats:['집·전월세'],csrc:'llm',
+ gist:'재건축 안전진단 기준을 완화하고 조합 설립 동의 요건을 낮춤.',
+ changes:['안전진단 구조안전성 배점 하향','조합 설립 동의율 75% → 70%','공공기여 비율 산정 기준 정비'],
+ caseType:'numeric',case:'조합을 세우려면 주민 [[75]]%가 동의해야 했는데 [[70]]%로 내려갑니다.',who:'노후 아파트 소유자, 재건축 예정지 인근 거주자'},
+{no:'2211744',name:'이륜자동차 관리에 관한 특별법안',party:'더불어민주당',rst:'조○○',extra:15,cmt:'국토교통위원회',propose:'2026-03-21',refer:'2026-03-26',stage:2,proc:'2026-07-29',result:'원안가결',y:263,n:4,a:7,openTime:'23:41',sessionEnd:true,cats:['배달·플랫폼노동','이륜차·자동차'],csrc:'llm',
+ gist:'이륜차 정기검사를 의무화하고 배달용 보험 가입 확인 절차를 만듦.',
+ changes:['배기량 무관 2년마다 정기검사 의무','유상운송 특약 미가입 상태로 배달 시 과태료','검사 이력 온라인 조회'],
+ caseType:'numeric',case:'배기량과 상관없이 [[2년]]마다 정기검사를 받아야 합니다. 유상운송 특약 없이 배달하다 적발되면 과태료가 나옵니다.',who:'이륜차 소유자, 배달 라이더, 중고 거래자'},
+{no:'2211502',name:'플랫폼 종사자 보호 등에 관한 법률안',party:'조국혁신당',rst:'신○○',extra:29,cmt:'환경노동위원회',propose:'2026-03-05',refer:'2026-03-11',stage:2,proc:'2026-07-24',result:'대안반영',y:198,n:61,a:14,openTime:'22:18',sessionEnd:false,cats:['일자리·노동','배달·플랫폼노동','스마트폰·개인정보'],csrc:'llm',
+ gist:'플랫폼이 일감 배정 알고리즘의 기준을 공개하고 계약을 일방적으로 끊지 못하게 함.',
+ changes:['배정 알고리즘 주요 기준 공개 의무','계약 해지 30일 전 통지','분쟁 조정 기구 설치'],
+ caseType:'numeric',case:'콜이 줄어드는 까닭을 지금은 알 수 없습니다. 배정 기준을 공개해야 하고, 계약을 끊으려면 [[30일]] 전에 알려야 합니다.',who:'배달·대리·가사 플랫폼 종사자'},
+{no:'2211388',name:'국민건강보험법 일부개정법률안',party:'국민의힘',rst:'배○○',extra:17,cmt:'보건복지위원회',propose:'2026-02-24',refer:'2026-02-28',stage:2,proc:'2026-07-24',result:'원안가결',y:255,n:8,a:9,openTime:'22:18',sessionEnd:false,cats:['건강·의료'],csrc:'llm',
+ gist:'지역가입자 보험료를 매길 때 자동차를 재산에서 빼고 소득 중심으로 계산.',
+ changes:['보험료 산정에서 자동차 재산 항목 제외','재산 공제 기준 상향','소득 반영 비중 확대'],
+ caseType:'situation',case:'차 한 대 때문에 보험료가 올라가던 구조가 없어집니다. 차량을 업무에 쓰는 라이더에게 유리합니다.',who:'지역가입 자영업자, 프리랜서, 은퇴자'},
+{no:'2211204',name:'아동수당법 일부개정법률안',party:'더불어민주당',rst:'문○○',extra:22,cmt:'보건복지위원회',propose:'2026-02-10',refer:'2026-02-14',stage:2,proc:'2026-06-27',result:'수정가결',y:271,n:3,a:5,openTime:'16:40',sessionEnd:false,cats:['육아·보육'],csrc:'llm',
+ gist:'아동수당 지급 연령을 만 8세 미만에서 만 12세 미만으로 올림.',
+ changes:['지급 대상 연령 8세 → 12세','다자녀 가구 가산 신설','신청 절차 자동화'],
+ caseType:'numeric',case:'만 [[8세]] 전까지만 받던 아동수당을 만 [[12세]] 전까지 받게 됩니다.',who:'초등 자녀를 둔 가구'},
+
+{no:'2210871',name:'주택법 일부개정법률안',party:'국민의힘',rst:'임○○',extra:19,cmt:'국토교통위원회',propose:'2026-01-28',refer:'2026-02-02',stage:3,proc:'2026-06-12',result:'원안가결',y:252,n:9,a:16,effect:'2026-12-13',openTime:'15:05',sessionEnd:false,cats:['집·전월세'],csrc:'llm',
+ gist:'분양가 상한제 지역의 실거주 의무 기간을 줄이고 전매 제한을 정비.',
+ changes:['실거주 의무 3년 → 2년','전매제한 기간 지역별 차등화','위반 시 처벌 기준 명확화'],
+ caseType:'numeric',case:'상한제 아파트에 당첨되면 반드시 [[3년]]을 살아야 했는데 [[2년]]으로 줄어듭니다.',who:'분양 당첨자, 청약 대기자'},
+{no:'2210620',name:'앱 마켓사업자의 의무에 관한 법률 일부개정법률안',party:'더불어민주당',rst:'황○○',extra:12,cmt:'과학기술정보방송통신위원회',propose:'2026-01-09',refer:'2026-01-15',stage:3,proc:'2026-05-29',result:'수정가결',y:229,n:31,a:12,effect:'2026-11-30',openTime:'14:20',sessionEnd:false,cats:['스마트폰·개인정보','자격증·창업'],csrc:'llm',
+ gist:'앱 마켓이 자사 결제만 강제하지 못하게 하고 수수료 산정 근거를 공개하게 함.',
+ changes:['외부 결제수단 안내·연결 허용','수수료율 및 산정 기준 공시 의무','심사 지연·거부 시 사유 통지'],
+ caseType:'situation',case:'앱 안에서 외부 결제 링크를 안내해도 앱이 내려가지 않게 됩니다. 1인 개발자의 수수료 부담이 줄어듭니다.',who:'앱 개발자, 앱 이용자, 앱 마켓 사업자'},
+{no:'2210455',name:'소득세법 일부개정법률안',party:'정부·위원회',rst:'기획재정위원장',extra:0,cmt:'기획재정위원회',propose:'2025-12-18',refer:'2025-12-19',stage:3,proc:'2026-04-30',result:'원안가결',y:248,n:22,a:10,effect:'2027-01-01',openTime:'21:33',sessionEnd:true,cats:['세금','육아·보육'],csrc:'llm',
+ gist:'과세표준 구간을 물가에 맞춰 조정하고 기본공제액을 올림.',
+ changes:['하위 3개 과표 구간 상향 조정','기본공제 150만원 → 180만원','자녀 세액공제 확대'],
+ caseType:'numeric',case:'기본공제가 [[150만원]]에서 [[180만원]]으로 올라갑니다. 2027년 1월 소득분부터입니다.',who:'근로소득자, 개인사업자 전체'}
+];
+let BILLS=SEED.map(b=>({...b}));
+
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
+function fire(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+const cats=b=>b.cats||[];
+const isMatched=b=>cats(b).some(c=>activeCats.has(c));
+const matchedCats=b=>cats(b).filter(c=>activeCats.has(c));
+const caseHTML=b=>(b.case||'').replace(/\[\[(.+?)\]\]/g,(_,n)=>`<mark title="원문에서 확인된 수치">${n}</mark>`);
+const railHTML=s=>'<div class="rail">'+STAGES.map(st=>`<i data-s="${st.s}" class="${st.s<=s?'on':''}"></i>`).join('')+'</div>';
+
+/* ═══ 처리 속도 지표 ═══ */
+const D=x=>new Date(x+'T00:00:00');
+function days(b){return b.proc?Math.round((D(b.proc)-D(b.propose))/864e5):null}
+function cmtDays(b){return (b.proc&&b.refer)?Math.round((D(b.proc)-D(b.refer))/864e5):null}
+function speedStats(){
+  const arr=BILLS.filter(b=>b.stage>=2).map(days).filter(x=>x!=null).sort((a,b)=>a-b);
+  if(!arr.length)return{n:0};
+  const q=p=>arr[Math.max(0,Math.min(arr.length-1,Math.floor(arr.length*p)))];
+  return{n:arr.length,min:arr[0],max:arr[arr.length-1],med:q(.5),p10:q(.1),arr};
+}
+let ST=speedStats();
+function flagsOf(b){
+  const f=[];if(b.stage<2)return f;
+  const d=days(b);
+  if(d!=null&&ST.n>2&&d<=ST.p10)f.push({k:'fast',t:`⚡ 초고속 ${d}일`});
+  if(b.sessionEnd)f.push({k:'endsess',t:'📅 회기 말'});
+  if(b.openTime&&+b.openTime.slice(0,2)>=22)f.push({k:'night',t:`🌙 심야 ${b.openTime}`});
+  if(b.y!=null){const tot=b.y+b.n+b.a;if(tot&&b.n/tot<.05)f.push({k:'nodebate',t:'🤝 이견 적음'})}
+  return f;
+}
+
+/* ═══ 카드 ═══ */
+function proposerText(b){
+  const nm=(b.rst&&b.rst!=='null'&&b.rst!=='—')?b.rst:'';
+  const ex=(b.extra&&b.extra>0)?b.extra:0;
+  if(b.party==='정부·위원회'||/위원장|정부/.test(nm)) return nm||'정부·위원회';
+  if(nm&&ex) return `${nm}의원 등 ${ex+1}인`;
+  if(nm) return `${nm}의원`;
+  return '발의자 정보 없음';
+}
+function cardHTML(b,i){
+  const fl=flagsOf(b);
+  const seal=b.stage===3?`<div class="seal promul"><span>공포</span></div>`:b.stage===2?`<div class="seal"><span>의결</span></div>`:'';
+  const votes=b.y!=null?`<div class="votes"><span class="v-y">찬성 <b>${b.y}</b></span><span class="v-n">반대 <b>${b.n}</b></span><span class="v-a">기권 <b>${b.a}</b></span></div>`:'';
+  const dates=b.stage>=2?`${b.propose} 발의 → ${b.proc} ${b.result}`+(b.effect?` → ${b.effect} 시행`:''):`${b.propose} 발의`;
+  const src=CSRC[b.csrc]||CSRC.dict;
+  const pills=cats(b).map(c=>{const on=activeCats.has(c);
+    return `<button class="catpill tap ${on?'on':''}" data-c="${c}" style="${on?`border-color:${catCo(c)};color:${catCo(c)};background:${catCo(c)}12`:''}">${catIc(c)} ${c}</button>`}).join('')
+    +`<span class="csrc ${b.csrc}" title="${src.tip}">분류 ${src.t}</span>`;
+  const mc=matchedCats(b);
+  const d=days(b);
+  const gauge=(d!=null&&ST.n>2)?(()=>{
+    const max=Math.max(ST.max,1),pct=Math.min(d/max*100,100),mpct=Math.min(ST.med/max*100,100);
+    const hot=d<=ST.p10;
+    return `<div class="gauge">
+      <div class="gauge-h"><span>발의 → 통과</span><b class="${hot?'fast':''}">${d}일</b></div>
+      <div class="track"><i class="fill" data-w="${pct}" style="${hot?'':'background:var(--navy);opacity:.5'}"></i>
+        <span class="med" style="left:${mpct}%"></span></div>
+      <div class="gauge-foot">보통은 통과까지 <b>${ST.med}일</b>쯤 걸립니다 (절반은 이보다 빠르고 절반은 느림) · 가장 빨랐던 건 ${ST.min}일</div></div>`;
+  })():'';
+  const body=b.pending
+    ?`<div class="gist pending"><span class="skel"></span><span class="skel s2"></span>쉬운 설명을 만드는 중입니다.</div>`
+    :`<p class="gist">${b.gist}</p>`;
+  const cd=cmtDays(b);
+  const hasChanges=Array.isArray(b.changes)&&b.changes.length>0;
+  const detail=b.pending?'':`<div class="more">
+      <button class="disc tap" data-no="${b.no}" aria-expanded="${expanded.has(b.no)}"><span class="arw"></span>자세히 보기</button>
+      <div class="wrapgrid ${expanded.has(b.no)?'open':''}" data-w="${b.no}"><div class="inner"><div class="detail">
+        ${hasChanges?`<p class="dh">달라지는 것</p><ul>${b.changes.map(c=>`<li>${c}</li>`).join('')}</ul>`:''}
+        ${b.case?`<p class="dh">이런 경우</p><div class="case ${b.caseType||'situation'}">${caseHTML(b)}</div>`:''}
+        <p class="dh">영향받는 사람</p><p class="who"><b>${b.who||'—'}</b></p>
+        ${b.stage>=2?`<p class="dh">처리 이력</p><dl class="track2">
+          <dt>발의</dt><dd>${b.propose}</dd>
+          ${b.refer?`<dt>위원회 회부</dt><dd>${b.refer}</dd><dt>위원회 체류</dt><dd><b>${cd}일</b></dd>`:''}
+          <dt>본회의</dt><dd>${b.proc}${b.openTime?` · 개의 ${b.openTime}`:''}</dd>
+          ${b.effect?`<dt>시행</dt><dd>${b.effect}</dd>`:''}</dl>`:''}
+        ${b.link?`<a class="origin-link" href="${b.link}" target="_blank" rel="noopener">📄 국회 의안 원문 보기 — 제안이유·조문 전체</a>`:''}
+        <p class="origin-note">이 앱은 어떤 법이 얼마나 빠르게 통과됐는지를 보여줍니다. 조문의 구체적 내용은 위 원문 링크에서 확인하세요.</p>
+      </div></div></div></div>`;
+  return `<article class="bill ${isMatched(b)?'matched':''} ${fl.some(f=>f.k==='fast')?'flagged':''}" style="animation-delay:${Math.min(i*40,320)}ms">
+    ${railHTML(b.stage)}
+    <div>${seal}
+      <div class="topline"><span class="bno">의안 ${b.no}</span>
+        <button class="savebtn tap" data-save="${b.no}" aria-pressed="${saved.has(b.no)}" aria-label="저장">
+          <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></button></div>
+      <h3>${b.name}</h3>
+      ${fl.length?`<div class="flags">${fl.map(f=>`<span class="flag ${f.k}">${f.t}</span>`).join('')}</div>`:''}
+      ${body}
+      <div class="catline">${pills}</div>
+      <div class="meta"><span class="party" style="background:${partyColor(b.party)}">${b.party}</span>
+        <span>${proposerText(b)}</span>${b.cmt?`<span class="sep">·</span><span>${b.cmt}</span>`:''}</div>
+      <div class="dateline">${dates}</div>${votes}${gauge}
+      ${mc.length?`<div class="hits">${mc.map(c=>`<span class="hit-tag">관심 ${c}</span>`).join('')}</div>`:''}
+      ${detail}</div></article>`;
+}
+function animGauges(root){
+  requestAnimationFrame(()=>(root||document).querySelectorAll('.track .fill').forEach(f=>f.style.width=f.dataset.w+'%'));
+}
+function bindCards(){
+  $$('.disc').forEach(btn=>btn.onclick=()=>{
+    const no=btn.dataset.no,w=document.querySelector(`[data-w="${no}"]`),open=!expanded.has(no);
+    open?expanded.add(no):expanded.delete(no);
+    btn.setAttribute('aria-expanded',String(open));w.classList.toggle('open',open);
+  });
+  $$('[data-save]').forEach(btn=>btn.onclick=()=>{
+    const no=btn.dataset.save,on=saved.has(no);
+    on?saved.delete(no):saved.add(no);
+    btn.setAttribute('aria-pressed',String(!on));
+    btn.classList.remove('fire');void btn.offsetWidth;btn.classList.add('fire');
+    toast(on?'저장함에서 뺐습니다':'저장함에 넣었습니다');
+    renderSavedBadge();if(page==='saved')renderSaved();
+  });
+  $$('.catpill').forEach(p=>p.onclick=()=>{
+    const c=p.dataset.c,on=activeCats.has(c);
+    on?activeCats.delete(c):activeCats.add(c);
+    toast(on?`${c} 껐습니다`:`${c} 켰습니다`);
+    renderCats();renderStrip();renderList();
+  });
+  animGauges();
+}
+
+/* 법안 탭 */
+function renderStages(){
+  $('#stages').innerHTML=STAGES.map(st=>{
+    const n=BILLS.filter(b=>b.stage===st.s).length;
+    return `<button class="stage tap" role="tab" data-s="${st.s}" aria-selected="${st.s===activeStage}">
+      <span class="dot"></span><span class="nm">${st.nm}</span><span class="ct">${n}</span></button>`}).join('');
+  $$('.stage').forEach(b=>b.onclick=()=>{if(activeStage===+b.dataset.s)return;activeStage=+b.dataset.s;renderStages();renderList()});
+}
+function renderStrip(){
+  const el=$('#strip'),on=[...activeCats];
+  // "전체" 칩 — 필터 꺼진 상태면 활성
+  const allChip=`<button class="s-chip all tap ${!catFilterOn?'on':''}" data-all="1">전체</button>`;
+  const catChips=on.map(c=>{
+    const active=catFilterOn&&activeCats.has(c);
+    return `<button class="s-chip tap ${active?'on':''}" data-c="${c}" style="border-color:${catCo(c)};${active?`color:#fff;background:${catCo(c)}`:`color:${catCo(c)}`}">${catIc(c)} ${c}</button>`;
+  }).join('');
+  el.innerHTML=allChip+catChips+`<button class="s-edit tap" id="goSet">＋ 분야 편집</button>`;
+
+  // 전체: 필터 끄기
+  const ac=el.querySelector('[data-all]');
+  if(ac)ac.onclick=()=>{catFilterOn=false;renderStrip();renderList()};
+  // 분야 칩: 그 분야만 보기 (다른 관심분야는 잠시 무시하고 이 분야만)
+  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.c;
+    if(catFilterOn&&soloCategory===c){ catFilterOn=false; soloCategory=null; }
+    else { catFilterOn=true; soloCategory=c; }
+    renderStrip();renderList();
+  });
+  $('#goSet').onclick=()=>go('set');
+}
+function filtered(){
+  return BILLS.filter(b=>b.stage===activeStage
+    &&(!query||b.name.includes(query)||(b.gist||'').includes(query))
+    &&(!fCmt||b.cmt===fCmt)&&(!fParty||b.party===fParty)
+    &&(!catFilterOn|| (soloCategory? cats(b).includes(soloCategory) : isMatched(b))))
+  .sort((x,y)=>{const mx=isMatched(x)?0:1,my=isMatched(y)?0:1;
+    return mx!==my?mx-my:(y.proc||y.propose).localeCompare(x.proc||x.propose)});
+}
+function renderList(){
+  const rows=filtered(),mn=rows.filter(isMatched).length,fn=rows.filter(b=>flagsOf(b).some(f=>f.k==='fast')).length;
+  $('#count').innerHTML=`<span>${STAGES[activeStage].nm} ${rows.length}건</span>`
+    +(catFilterOn?`<span style="color:var(--seal)">${soloCategory||'관심분야'}만 표시 중</span>`:(mn?`<span style="color:var(--seal)">관심분야 ${mn}건 위로</span>`:''))
+    +(fn?`<span style="color:var(--amber)">초고속 ${fn}건</span>`:'');
+  $('#list').innerHTML=rows.length?rows.map(cardHTML).join('')
+    :`<div class="empty-state"><div class="ico">🔎</div><p class="big">걸리는 법안이 없습니다.</p>
+      <p>검색어를 지우거나 필터를 되돌려 보세요.</p><button class="reset tap" id="rst">필터 되돌리기</button></div>`;
+  const r=$('#rst');if(r)r.onclick=resetFilters;
+  bindCards();
+}
+
+/* 속도 탭 */
+function renderSpeed(){
+  ST=speedStats();
+  const passed=BILLS.filter(b=>b.stage>=2&&days(b)!=null);
+  if(!passed.length){$('#speedBody').innerHTML=`<div class="empty-state"><div class="ico">⚡</div><p class="big">통과된 법안이 없습니다.</p></div>`;return}
+
+  // 히스토그램 버킷
+  const buckets=[[0,30],[30,60],[60,90],[90,120],[120,150],[150,999]];
+  const labels=['~30','~60','~90','~120','~150','150+'];
+  const counts=buckets.map(([a,z])=>passed.filter(b=>{const d=days(b);return d>=a&&d<z}).length);
+  const maxC=Math.max(...counts,1);
+
+  let rows=passed.slice();
+  if(speedFilter==='fast')rows=rows.filter(b=>days(b)<=ST.p10);
+  if(speedFilter==='night')rows=rows.filter(b=>b.openTime&&+b.openTime.slice(0,2)>=22);
+  if(speedFilter==='end')rows=rows.filter(b=>b.sessionEnd);
+  rows.sort((a,b)=>days(a)-days(b));
+
+  const chips=[['all','전체'],['fast','⚡ 초고속'],['night','🌙 심야'],['end','📅 회기 말']]
+    .map(([k,t])=>`<button class="s-chip tap ${speedFilter===k?'on':''}" data-f="${k}">${t}</button>`).join('');
+
+  $('#speedBody').innerHTML=`
+    <div class="statcard">
+      <div class="statrow">
+        <div><div class="n">${ST.med}<small>일</small></div><div class="l">보통 걸리는 기간</div></div>
+        <div><div class="n" style="color:var(--amber)">${ST.min}<small>일</small></div><div class="l">가장 빨랐던 건</div></div>
+        <div><div class="n">${ST.n}</div><div class="l">통과 법안 수</div></div>
+      </div>
+      <p class="dh">처리 소요일 분포</p>
+      <div class="histo">${counts.map((c,i)=>`<div class="b ${i===0?'hot':''}" data-h="${c/maxC*100}"><span>${c||''}</span></div>`).join('')}</div>
+      <div class="histo-x">${labels.map(l=>`<span>${l}</span>`).join('')}</div>
+      <div class="fchips">${chips}</div>
+    </div>
+    ${rows.map((b,i)=>{
+      const d=days(b),hot=d<=ST.p10,fl=flagsOf(b);
+      return `<button class="rank tap ${hot?'hot':''}" data-go="${b.no}" style="animation-delay:${Math.min(i*45,360)}ms">
+        <div class="rank-h"><span class="rank-nm">${b.name.replace(' 일부개정법률안','')}</span>
+          <span class="d" style="${hot?'':'color:var(--ink-soft)'}">${d}<small>일</small></span></div>
+        <div class="rank-m"><span class="party" style="background:${partyColor(b.party)}">${b.party}</span>
+          <span>${b.proc} ${b.result}</span>${b.openTime?`<span>개의 ${b.openTime}</span>`:''}</div>
+        ${fl.length?`<div class="flags" style="margin:8px 0 0">${fl.map(f=>`<span class="flag ${f.k}">${f.t}</span>`).join('')}</div>`:''}
+        <div class="rank-bar"><i data-w="${Math.min(d/ST.max*100,100)}" style="${hot?'':'background:var(--navy);opacity:.45'}"></i></div>
+      </button>`}).join('')}`;
+
+  requestAnimationFrame(()=>{
+    $$('.histo .b').forEach(b=>b.style.height=Math.max(+b.dataset.h,4)+'%');
+    $$('.rank-bar i').forEach(i=>i.style.width=i.dataset.w+'%');
+  });
+  $$('.fchips .s-chip').forEach(c=>c.onclick=()=>{speedFilter=c.dataset.f;renderSpeed()});
+  $$('.rank').forEach(r=>r.onclick=()=>{
+    const b=BILLS.find(x=>x.no===r.dataset.go);
+    activeStage=b.stage;renderStages();renderList();go('bills');
+    toast(`${b.name.slice(0,12)}… 로 이동`);
+  });
+}
+
+/* 저장함 */
+function renderSavedBadge(){const b=$('#savedBadge');b.textContent=saved.size;b.classList.toggle('on',saved.size>0)}
+function renderFastBadge(){
+  const n=BILLS.filter(b=>flagsOf(b).some(f=>f.k==='fast')).length;
+  const b=$('#fastBadge');b.textContent=n;b.classList.toggle('on',n>0);
+}
+function renderSaved(){
+  const rows=BILLS.filter(b=>saved.has(b.no));
+  if(!rows.length){
+    $('#savedBody').innerHTML=`<div class="empty-state"><div class="ico">🔖</div>
+      <p class="big">아직 저장한 법안이 없습니다.</p><p>법안 카드 오른쪽 위 깃발을 누르면 여기로 모입니다.</p>
+      <button class="reset tap" id="goBills">법안 보러 가기</button></div>`;
+    $('#goBills').onclick=()=>go('bills');return;
+  }
+  let h='';
+  STAGES.forEach(st=>{
+    const g=rows.filter(b=>b.stage===st.s).sort((x,y)=>(y.proc||y.propose).localeCompare(x.proc||x.propose));
+    if(!g.length)return;
+    h+=`<div class="grp">${st.nm} ${g.length}</div><div class="list">${g.map(cardHTML).join('')}</div>`;
+  });
+  $('#savedBody').innerHTML=h;bindCards();
+}
+
+/* 정당 */
+function renderParties(){
+  const el=$('#parties');
+  const names=[...new Set(BILLS.map(b=>b.party))].sort((a,b)=>
+    BILLS.filter(x=>x.party===b&&x.stage>=2).length-BILLS.filter(x=>x.party===a&&x.stage>=2).length);
+  el.innerHTML=names.map((p,i)=>{
+    const mine=BILLS.filter(b=>b.party===p),passed=mine.filter(b=>b.stage>=2);
+    const rate=mine.length?Math.round(passed.length/mine.length*100):0;
+    const ds=passed.map(days).filter(x=>x!=null).sort((a,b)=>a-b);
+    const med=ds.length?ds[Math.floor(ds.length/2)]:null;
+    const dist={};passed.forEach(b=>cats(b).forEach(c=>dist[c]=(dist[c]||0)+1));
+    const tot=Object.values(dist).reduce((a,b)=>a+b,0)||1;
+    const ent=Object.entries(dist).sort((a,b)=>b[1]-a[1]);
+    const bar=ent.map(([c,n])=>`<span data-w="${n/tot*100}" style="background:${catCo(c)}" title="${c} ${n}건"></span>`).join('');
+    const leg=ent.length?ent.map(([c,n])=>`<span><i style="background:${catCo(c)}"></i>${c} ${Math.round(n/tot*100)}%</span>`).join(''):'<span>통과시킨 법안이 없습니다.</span>';
+    const top=passed.sort((a,b)=>(b.proc||'').localeCompare(a.proc||'')).slice(0,4)
+      .map(b=>`<li>${b.name.replace(' 일부개정법률안','')} <em>${b.proc} · ${days(b)}일</em></li>`).join('');
+    return `<section class="pcard" style="animation-delay:${i*70}ms">
+      <div class="pcard-h"><span class="badge" style="background:${partyColor(p)}">${p}</span><span class="nm">${p}이 통과시킨 것</span></div>
+      <div class="pstat"><div><div class="n">${passed.length}</div><div class="l">본회의 통과</div></div>
+        <div><div class="n">${rate}<span style="font-size:14px">%</span></div><div class="l">통과 비율</div></div>
+        <div><div class="n">${med??'—'}<span style="font-size:12px">일</span></div><div class="l">보통 걸린 기간</div></div></div>
+      <p class="dh">통과 법안의 분야 구성</p><div class="distbar">${bar}</div><div class="distlegend">${leg}</div>
+      ${top?`<div class="ptop"><p class="dh">최근 통과</p><ol>${top}</ol></div>`:''}</section>`;
+  }).join('');
+  requestAnimationFrame(()=>el.querySelectorAll('.distbar span').forEach(s=>s.style.width=s.dataset.w+'%'));
+}
+
+/* 설정 */
+function renderCats(){
+  $('#cats').innerHTML=Object.entries(CATS).map(([nm,cfg])=>{
+    const n=BILLS.filter(b=>cats(b).includes(nm)).length;
+    return `<button class="cat tap" data-c="${nm}" aria-pressed="${activeCats.has(nm)}">
+      <span class="ic">${cfg.ic}</span><span class="tx"><span class="t1">${nm}</span><span class="t2">${n}건</span></span>
+      <span class="ck"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 7"/></svg></span></button>`}).join('');
+  $$('.cat').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.c,on=activeCats.has(c);
+    on?activeCats.delete(c):activeCats.add(c);
+    if(!activeCats.size)catFilterOn=false;
+    b.setAttribute('aria-pressed',String(!on));fire(b);
+    toast(on?`${c} 뺐습니다`:`${c} 담았습니다`);renderStrip();renderList();
+  });
+}
+
+/* 필터 */
+function fillFilterSelects(){
+  const cs=[...new Set(BILLS.map(b=>b.cmt))].sort(),ps=[...new Set(BILLS.map(b=>b.party))].sort();
+  $('#f-cmt').innerHTML='<option value="">전체</option>'+cs.map(c=>`<option${c===fCmt?' selected':''}>${c}</option>`).join('');
+  $('#f-party').innerHTML='<option value="">전체</option>'+ps.map(p=>`<option${p===fParty?' selected':''}>${p}</option>`).join('');
+}
+function updBadge(){const n=(fCmt?1:0)+(fParty?1:0)+(query?1:0),b=$('#fBadge');b.textContent=n;b.classList.toggle('on',n>0)}
+function openSheet(){fillFilterSelects();$('#ovl').classList.add('show');$('#sheet').classList.add('show')}
+function closeSheet(){$('#ovl').classList.remove('show');$('#sheet').classList.remove('show')}
+$('#openFilter').onclick=openSheet;$('#ovl').onclick=closeSheet;
+$('#fApply').onclick=()=>{fCmt=$('#f-cmt').value;fParty=$('#f-party').value;updBadge();renderList();closeSheet();toast('필터를 적용했습니다')};
+$('#fReset').onclick=()=>{$('#f-cmt').value='';$('#f-party').value=''};
+function resetFilters(){fCmt='';fParty='';query='';$('#q').value='';updBadge();renderList();toast('필터를 되돌렸습니다')}
+
+/* 탭 */
+const PAGES={bills:'#p-bills',speed:'#p-speed',saved:'#p-saved',party:'#p-party',set:'#p-set'};
+function moveInd(){const btn=document.querySelector('.tabbtn[aria-selected="true"]'),ind=$('#tabInd');
+  ind.style.width=btn.offsetWidth+'px';ind.style.transform=`translateX(${btn.offsetLeft}px)`}
+function go(p){
+  page=p;
+  Object.entries(PAGES).forEach(([k,sel])=>$(sel).classList.toggle('hidden',k!==p));
+  $$('.tabbtn').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.p===p)));
+  moveInd();window.scrollTo({top:0,behavior:'instant'});
+  if(p==='speed')renderSpeed();
+  if(p==='saved')renderSaved();
+  if(p==='party')renderParties();
+}
+$$('.tabbtn').forEach(b=>b.onclick=()=>go(b.dataset.p));
+
+/* ═══ 서버 연동 ═══
+   앱은 국회 서버에 직접 붙지 않는다. 인증키가 노출되기 때문이다.
+   워커 주소를 넣으면 그쪽에서 캐시된 데이터를 받아온다. */
+let API_BASE = localStorageless_get() || '';
+function localStorageless_get(){ return window.__TTANG_API || ''; }
+
+function setStatus(m,e){const el=$('#status');el.className='status on'+(e?' err':'');el.innerHTML=m}
+
+async function loadFromServer(base){
+  const root=base.replace(/\/$/,'');
+  const all=[];
+  let serverStats=null;
+  // 각 단계 최신 100건씩만 빠르게 (통과는 넉넉히). 전량 로딩은 하지 않는다.
+  const PAGES={0:1, 1:1, 2:8, 3:2};   // 통과 8p=800건, 나머지 최신 위주
+  for(const st of [0,1,2,3]){
+    const cap=PAGES[st]||1;
+    for(let page=1; page<=cap; page++){
+      const r=await fetch(`${root}/api/bills?stage=${st}&size=100&page=${page}`);
+      if(!r.ok) throw new Error(`HTTP ${r.status}`);
+      const j=await r.json();
+      if(j.stats && !serverStats) serverStats=j.stats;   // 서버가 계산한 전체 통계 사용
+      const rows=j.bills||[];
+      all.push(...rows);
+      const total=j.total||0;
+      if(page*100>=total || rows.length===0) break;
+    }
+  }
+  if(!all.length) throw new Error('받아온 법안이 없습니다');
+  BILLS=all;
+  ST = serverStats && serverStats.n ? serverStats : speedStats();  // 통계는 서버 전체값 우선
+  fCmt='';fParty='';saved.clear();expanded.clear();
+  $('#modeTag').textContent='제22대 · 실시간';
+  renderStages();renderCats();renderStrip();renderList();renderSavedBadge();renderFastBadge();updBadge();
+  return all.length;
+}
+
+window.__ttangLoad=loadFromServer;
+
+$('#fetchBtn').onclick=async()=>{
+  const base=$('#apikey').value.trim();
+  if(!base){setStatus('워커 주소를 넣어주세요. 예: <code>https://ttangttang-api.○○.workers.dev</code>',true);return}
+  setStatus('서버에 요청하는 중…');
+  try{
+    const n=await loadFromServer(base);
+    API_BASE=base; window.__TTANG_API=base;
+    const withGist=BILLS.filter(b=>b.gist).length;
+    setStatus(`법안 ${n}건을 불러왔습니다. 쉬운 설명이 붙은 건 ${withGist}건입니다.`+
+      (withGist<n?` 나머지는 <code>summarize.mjs</code> 를 돌리면 채워집니다.`:''));
+    toast(`${n}건 불러왔습니다`);
+  }catch(e){
+    setStatus(`연결 실패 — ${e.message}<br><br>
+      워커가 떠 있는지 먼저 확인하세요.<br>
+      <code>curl "${base.replace(/\/$/,'')}/api/stats"</code><br><br>
+      국회 서버 주소를 직접 넣으면 <code>CORS</code>에 막힙니다. 반드시 워커 주소여야 합니다.`,true);
+  }
+};
+
+/* 워커 주소가 미리 박혀 있으면 자동 로드 (실패 원인을 화면에 표시) */
+async function autoLoad(){
+  const base = (window.__TTANG_API||'').trim();
+  if(!base){ $('#modeTag').textContent='주소없음·샘플'; return; }
+  $('#modeTag').textContent='불러오는 중…';
+  try{
+    const n=await loadFromServer(base);
+    API_BASE=base;
+    toast(`${n}건 불러왔습니다`);
+  }catch(e){
+    // 실패 원인을 상단바에 그대로 노출 (디버그)
+    $('#modeTag').textContent='실패: '+(e&&e.message?e.message:e);
+    console.error('autoLoad 실패:', e);
+  }
+}
+// 초기 렌더가 끝난 뒤 실행
+setTimeout(autoLoad, 100);
+$('#q').oninput=e=>{query=e.target.value.trim();updBadge();renderList()};
+addEventListener('resize',moveInd);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+renderStages();renderCats();renderStrip();renderList();renderSavedBadge();renderFastBadge();updBadge();
+requestAnimationFrame(moveInd);
+</script>
+</body>
+</html>
