@@ -1,0 +1,20 @@
+name = "ttangttang-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = ["17 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ttangttang"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[vars]
+AGE = "22"
+MONTHLY_BUDGET = "4"
+DETAIL_FIELD = "DETAIL_CONTENT"
+
+# wrangler secret put ASSEMBLY_KEY
+# wrangler secret put ANTHROPIC_API_KEY
+# wrangler secret put SYNC_TOKEN
