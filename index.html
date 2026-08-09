@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="땅땅">
-<meta name="theme-color" content="#E8E9E3">
+<meta name="theme-color" content="#0d0d0d">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>땅땅</title>
 <!-- 배포 시 아래 한 줄에 워커 주소를 넣으면 자동으로 불러옵니다 -->
@@ -302,9 +302,23 @@ footer a{color:var(--ink-soft)}
 #toast.show{transform:translate(-50%,0) scale(1);opacity:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 @media(max-width:400px){.wrap{padding:0 15px}.bill h3{font-size:16.5px;padding-right:50px}.tabbtn .lb{font-size:9.5px}}
+
+/* 로딩 스플래시 */
+#splash{position:fixed;inset:0;z-index:9999;background:#0d0d0d;display:flex;align-items:center;justify-content:center;
+  transition:opacity .6s ease;overflow:hidden}
+#splash.hide{opacity:0;pointer-events:none}
+#splashImg{width:100%;height:100%;object-fit:cover;object-position:center}
+#splashSpin{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);
+  width:26px;height:26px;border:3px solid rgba(255,255,255,.25);border-top-color:#B3261E;
+  border-radius:50%;animation:splashspin .8s linear infinite}
+@keyframes splashspin{to{transform:translateX(-50%) rotate(360deg)}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <img src="splash.jpg" alt="땅땅" id="splashImg">
+  <div id="splashSpin"></div>
+</div>
 
 <!-- 법안 -->
 <section id="p-bills">
@@ -1011,7 +1025,20 @@ async function autoLoad(){
   }
 }
 // 초기 렌더가 끝난 뒤 실행
-setTimeout(autoLoad, 100);
+// 스플래시 제거 헬퍼
+function hideSplash(){
+  const sp=document.getElementById('splash');
+  if(sp&&!sp.classList.contains('hide')){ sp.classList.add('hide'); setTimeout(()=>sp.remove(),650); }
+}
+// 자동 로드 후 스플래시 내림 (성공/실패 무관하게 최소 표시시간 확보)
+(async()=>{
+  const t0=Date.now();
+  try{ await autoLoad(); }catch(e){}
+  const wait=Math.max(0, 900-(Date.now()-t0));  // 최소 0.9초는 보여준다
+  setTimeout(hideSplash, wait);
+})();
+// 만약을 위한 안전장치: 6초 뒤엔 무조건 내림
+setTimeout(hideSplash, 6000);
 $('#q').oninput=e=>{query=e.target.value.trim();updBadge();renderList()};
 addEventListener('resize',moveInd);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
