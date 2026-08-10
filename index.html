@@ -124,6 +124,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 
 .gist{font-size:14.5px;line-height:1.62;padding:10px 12px;margin-bottom:10px;background:rgba(27,77,122,.055);border-left:2px solid var(--navy);border-radius:0 3px 3px 0}
 .gist.pending{background:rgba(22,32,43,.04);border-left-color:var(--rule);color:var(--ink-faint);font-size:13px}
+.gist.stage-note{background:rgba(22,32,43,.03);border-left-color:var(--ink-faint);color:var(--ink-soft);font-size:13px;font-style:normal}
+.gist.soon{background:rgba(143,99,0,.05);border-left-color:var(--amber);color:var(--ink-soft);font-size:13px}
+.gist.stage-note,.gist.soon{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.gist-origin{display:inline-block;font-size:12.5px;font-weight:600;color:var(--navy);text-decoration:none;padding:5px 11px;border:1px solid rgba(27,77,122,.28);border-radius:6px;background:rgba(27,77,122,.05)}
+.gist-origin:active{background:rgba(27,77,122,.12)}
 .skel{display:block;height:9px;border-radius:2px;background:linear-gradient(90deg,rgba(22,32,43,.07),rgba(22,32,43,.14),rgba(22,32,43,.07));background-size:200% 100%;animation:shim 1.5s linear infinite;margin-bottom:6px}
 .skel.s2{width:70%}
 @keyframes shim{to{background-position:-200% 0}}
@@ -646,9 +651,15 @@ function cardHTML(b,i){
         <span class="med" style="left:${mpct}%"></span></div>
       <div class="gauge-foot">보통은 통과까지 <b>${ST.med}일</b>쯤 걸립니다 (절반은 이보다 빠르고 절반은 느림) · 가장 빨랐던 건 ${ST.min}일</div></div>`;
   })():'';
-  const body=b.pending
-    ?`<div class="gist pending"><span class="skel"></span><span class="skel s2"></span>쉬운 설명을 만드는 중입니다.</div>`
-    :`<p class="gist">${b.gist}</p>`;
+  const noteText = b.stage>=2
+    ? '쉬운 설명을 곧 추가합니다.'
+    : (b.stage===0?'발의된 지 얼마 안 된 법안입니다. 통과되면 쉬운 설명이 붙습니다.':'심사 중인 법안입니다. 통과되면 쉬운 설명이 붙습니다.');
+  const body=b.gist
+    ?`<p class="gist">${b.gist}</p>`
+    :`<div class="gist ${b.stage>=2?'soon':'stage-note'}">
+        <span>${noteText}</span>
+        ${b.link?`<a class="gist-origin" href="${b.link}" target="_blank" rel="noopener">📄 국회 원문 보기</a>`:''}
+      </div>`;
   const cd=cmtDays(b);
   const hasChanges=Array.isArray(b.changes)&&b.changes.length>0;
   const detail=b.pending?'':`<div class="more">
@@ -844,7 +855,7 @@ function renderSpeed(){
         </button>
         <div class="wrapgrid ${open?'open':''}" data-spdw="${b.no}"><div class="inner"><div class="detail" style="padding:2px 15px 14px">
           <p class="rank-full">${b.name}</p>
-          ${b.gist?`<p class="gist" style="margin:8px 0 10px">${b.gist}</p>`:'<p class="gist pending" style="margin:8px 0 10px">쉬운 설명 준비 중</p>'}
+          ${b.gist?`<p class="gist" style="margin:8px 0 10px">${b.gist}</p>`:'<p class="gist soon" style="margin:8px 0 10px">쉬운 설명을 곧 추가합니다.</p>'}
           ${b.case?`<p class="dh">이런 경우</p><div class="case ${b.caseType||'situation'}" style="margin-bottom:12px">${caseHTML(b)}</div>`:''}
           ${b.who?`<p class="dh">영향받는 사람</p><p class="who" style="margin-bottom:12px"><b>${b.who}</b></p>`:''}
           <p class="dh">처리 이력</p><dl class="track2">
