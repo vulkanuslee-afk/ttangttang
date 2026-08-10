@@ -700,8 +700,13 @@ function bindCards(){
   });
   $$('.catpill').forEach(p=>p.onclick=()=>{
     const c=p.dataset.c,on=activeCats.has(c);
-    on?activeCats.delete(c):activeCats.add(c);
-    if(!activeCats.size) catFilterOn=false;   // 다 끄면 필터도 끔
+    if(on){
+      activeCats.delete(c);
+      if(!activeCats.size) catFilterOn=false;
+    }else{
+      activeCats.add(c);
+      catFilterOn=true;
+    }
     toast(on?`${c} 뺐습니다`:`${c} 담았습니다`);
     renderCats();renderStrip();renderList();
   });
@@ -925,8 +930,13 @@ function renderCats(){
       <span class="ck"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 7"/></svg></span></button>`}).join('');
   $$('.cat').forEach(b=>b.onclick=()=>{
     const c=b.dataset.c,on=activeCats.has(c);
-    on?activeCats.delete(c):activeCats.add(c);
-    if(!activeCats.size)catFilterOn=false;
+    if(on){
+      activeCats.delete(c);
+      if(!activeCats.size) catFilterOn=false;
+    }else{
+      activeCats.add(c);
+      catFilterOn=true;   // 담으면 필터도 켠다 → 법안 목록에 바로 반영
+    }
     b.setAttribute('aria-pressed',String(!on));fire(b);
     toast(on?`${c} 뺐습니다`:`${c} 담았습니다`);renderStrip();renderList();
   });
