@@ -968,7 +968,7 @@ async function loadFromServer(base){
   const all=[];
   let serverStats=null;
   // 각 단계 최신 100건씩만 빠르게 (통과는 넉넉히). 전량 로딩은 하지 않는다.
-  const PAGES={0:1, 1:1, 2:8, 3:2};   // 통과 8p=800건, 나머지 최신 위주
+  const PAGES={0:5, 1:5, 2:50, 3:5};   // 발의500·심사500·통과전량(약4541)·공포500
   for(const st of [0,1,2,3]){
     const cap=PAGES[st]||1;
     for(let page=1; page<=cap; page++){
