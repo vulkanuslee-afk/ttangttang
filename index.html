@@ -74,9 +74,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .iconbtn .badge{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--seal);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;display:grid;place-items:center;transform:scale(0);transition:transform .4s var(--spring)}
 .iconbtn .badge.on{transform:scale(1)}
 
-.strip{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip{display:flex;flex-wrap:wrap;gap:7px;padding:14px 0 4px}
 .strip::-webkit-scrollbar{display:none}
-.s-chip{flex:0 0 auto;font-family:inherit;font-size:13.5px;font-weight:500;padding:8px 15px;border-radius:18px;border:1.5px solid var(--rule);background:transparent;color:var(--ink-soft);cursor:pointer;white-space:nowrap;transition:transform .12s}
+.s-chip{flex:0 0 auto;font-family:inherit;font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:16px;border:1.5px solid var(--rule);background:transparent;color:var(--ink-soft);cursor:pointer;white-space:nowrap;transition:transform .12s}
 .s-chip:active{transform:scale(.94)}
 .s-chip.fav{box-shadow:0 0 0 2px rgba(179,38,29,.12)}
 .s-chip.on{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}
@@ -701,7 +701,8 @@ function bindCards(){
   $$('.catpill').forEach(p=>p.onclick=()=>{
     const c=p.dataset.c,on=activeCats.has(c);
     on?activeCats.delete(c):activeCats.add(c);
-    toast(on?`${c} 껐습니다`:`${c} 켰습니다`);
+    if(!activeCats.size) catFilterOn=false;   // 다 끄면 필터도 끔
+    toast(on?`${c} 뺐습니다`:`${c} 담았습니다`);
     renderCats();renderStrip();renderList();
   });
   animGauges();
@@ -717,22 +718,27 @@ function renderStages(){
 }
 function renderStrip(){
   const el=$('#strip');
-  // "전체" + 모든 분야 칩을 그 자리에 노출 (누나 요청: 여기서 바로 분야별로 보기)
+  // "전체" + 모든 분야 칩. 칩을 켜면 관심분야에 담기고 그 분야들로 필터.
   const allChip=`<button class="s-chip all tap ${!catFilterOn?'on':''}" data-all="1">전체</button>`;
   const cats=Object.keys(CATS);
   const catChips=cats.map(c=>{
-    const active=catFilterOn&&soloCategory===c;
-    const fav=activeCats.has(c);   // 관심분야면 살짝 강조 테두리
-    return `<button class="s-chip tap ${active?'on':''} ${fav?'fav':''}" data-c="${c}" style="border-color:${catCo(c)};${active?`color:#fff;background:${catCo(c)}`:`color:${catCo(c)}`}">${catIc(c)} ${c}</button>`;
+    const on=catFilterOn&&activeCats.has(c);   // 필터 켜졌고 이 분야가 담겨 있으면 활성
+    return `<button class="s-chip tap ${on?'on':''}" data-c="${c}" style="border-color:${catCo(c)};${on?`color:#fff;background:${catCo(c)}`:`color:${catCo(c)}`}">${catIc(c)} ${c}</button>`;
   }).join('');
-  el.innerHTML=allChip+catChips+`<button class="s-edit tap" id="goSet">＋ 관심분야 설정</button>`;
+  el.innerHTML=allChip+catChips+`<button class="s-edit tap" id="goSet">＋ 설정</button>`;
 
   const ac=el.querySelector('[data-all]');
-  if(ac)ac.onclick=()=>{catFilterOn=false;soloCategory=null;renderStrip();renderList()};
+  if(ac)ac.onclick=()=>{catFilterOn=false;renderStrip();renderList()};
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
     const c=b.dataset.c;
-    if(catFilterOn&&soloCategory===c){ catFilterOn=false; soloCategory=null; }
-    else { catFilterOn=true; soloCategory=c; }
+    // 칩 토글: 담기/빼기. 담으면 자동으로 필터 켬.
+    if(activeCats.has(c)){
+      activeCats.delete(c);
+      if(!activeCats.size) catFilterOn=false;
+    }else{
+      activeCats.add(c);
+      catFilterOn=true;
+    }
     renderStrip();renderList();
   });
   $('#goSet').onclick=()=>go('set');
@@ -751,7 +757,7 @@ function filtered(){
   const rows=BILLS.filter(b=>b.stage===activeStage
     &&(!query||b.name.includes(query)||(b.gist||'').includes(query))
     &&(!fCmt||b.cmt===fCmt)&&(!fParty||b.party===fParty)
-    &&(!catFilterOn|| (soloCategory? cats(b).includes(soloCategory) : isMatched(b)))
+    &&(!catFilterOn || isMatched(b))
     &&isPassed(b));   // 통과 탭에서 폐기·부결·철회 제외
   if(sortMode==='fast'){
     // 빠른 순: 처리 소요일(days)이 작은 것부터. days 없는 건(발의·심사) 뒤로.
@@ -774,7 +780,7 @@ function renderList(){
     ? `<button class="sort-toggle tap ${sortMode==='fast'?'on':''}" id="sortToggle">${sortMode==='fast'?'⚡ 빠른 통과순':'🕘 최신순'}</button>`
     : '';
   $('#count').innerHTML=`<span>${STAGES[activeStage].nm} ${rows.length}건</span>`
-    +(catFilterOn?`<span style="color:var(--seal)">${soloCategory||'관심분야'}만 표시 중</span>`:(mn?`<span style="color:var(--seal)">관심분야 ${mn}건 위로</span>`:''))
+    +(catFilterOn?`<span style="color:var(--seal)">관심분야만 표시</span>`:(mn?`<span style="color:var(--seal)">관심분야 ${mn}건 위로</span>`:''))
     +(fn?`<span style="color:var(--amber)">초고속 ${fn}건</span>`:'')
     +sortBtn;
   $('#list').innerHTML=rows.length?rows.map(cardHTML).join('')
