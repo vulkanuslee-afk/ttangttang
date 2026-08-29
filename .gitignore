@@ -1,0 +1,17 @@
+.dev.vars
+.env
+*.key
+keystore.properties
+*.jks
+*.keystore
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/.idea/
+*.iml
+node_modules/
+server/scripts/data/
+*.log
+.DS_Store
+Thumbs.db
